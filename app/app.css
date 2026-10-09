@@ -1,0 +1,19 @@
+@import "./tokens/fonts.css";
+@import "./tokens/icons.css";
+@import "./tokens/colors.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+@import "./tokens/effects.css";
+@import "./tokens/motion.css";
+@import "./tokens/patterns.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color-scheme: light;
+}

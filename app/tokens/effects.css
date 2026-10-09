@@ -1,0 +1,16 @@
+/* Placeholder radii, borders, shadows. */
+:root {
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  --border-width: 1px;
+  --border-width-strong: 2px;
+
+  --shadow-card: 0 2px 6px rgba(17, 24, 39, 0.08), 0 12px 28px rgba(17, 24, 39, 0.06);
+  --shadow-raised: 0 4px 10px rgba(17, 24, 39, 0.1), 0 18px 40px rgba(17, 24, 39, 0.08);
+  --shadow-none: none;
+}

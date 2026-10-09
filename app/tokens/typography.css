@@ -1,0 +1,44 @@
+/* Placeholder type system. Two voices:
+   DISPLAY - headlines, section heads, card titles.
+   BODY/UI - reading copy, buttons, labels, nav. */
+:root {
+  --font-display: "Inter", Helvetica, Arial, sans-serif;
+  --font-body: "Inter", Helvetica, Arial, sans-serif;
+  --font-ui: "Inter", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* type scale */
+  --size-display-xl: 40px;
+  --size-display-lg: 32px;
+  --size-display-md: 26px;
+  --size-display-sm: 21px;
+  --size-heading: 22px;
+  --size-subheading: 18px;
+  --size-body-lg: 18px;
+  --size-body: 16px;
+  --size-body-sm: 14px;
+  --size-label: 13px;
+  --size-micro: 11px;
+
+  --leading-display: 1.14;
+  --leading-heading: 1.25;
+  --leading-body: 1.55;
+  --leading-tight: 1.25;
+
+  --tracking-body: 0;
+  --tracking-label: 0.06em;
+
+  /* semantic roles */
+  --type-display-font: var(--font-display);
+  --type-display-weight: var(--weight-bold);
+
+  --type-button-font: var(--font-ui);
+  --type-button-size: var(--size-label);
+  --type-button-tracking: var(--tracking-label);
+  --type-button-weight: var(--weight-bold);
+}

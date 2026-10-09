@@ -1,0 +1,55 @@
+/* Placeholder color system. Swap the base palette for real brand values. */
+:root {
+  /* --- base palette --- */
+  --primary: #2952cc;
+  --secondary: #64748b;
+  --accent: #f2994a;
+  --neutral-white: #ffffff;
+  --neutral-ink: #111827;
+
+  /* --- tints & shades, derived for states and layering only --- */
+  --primary-hover: #3a63e0;
+  --primary-press: #1f3f9e;
+  --primary-08: rgba(41, 82, 204, 0.08);
+  --primary-16: rgba(41, 82, 204, 0.16);
+  --neutral-50: #f8fafc;
+  --neutral-100: #f1f5f9;
+  --neutral-200: #e2e8f0;
+  --neutral-ink-70: rgba(17, 24, 39, 0.7);
+  --neutral-ink-45: rgba(17, 24, 39, 0.45);
+  --neutral-ink-12: rgba(17, 24, 39, 0.12);
+
+  /* --- semantic surfaces --- */
+  --surface-page: var(--neutral-white);
+  --surface-card: var(--neutral-white);
+  --surface-sunken: var(--neutral-50);
+  --surface-inverse: var(--neutral-ink);
+  --surface-accent: var(--accent);
+
+  /* --- semantic text --- */
+  --text-heading: var(--neutral-ink);
+  --text-body: var(--neutral-ink);
+  --text-muted: var(--neutral-ink-70);
+  --text-on-inverse: var(--neutral-white);
+  --text-on-accent: var(--neutral-ink);
+  --text-link: var(--primary);
+  --text-link-hover: var(--primary-press);
+
+  /* --- borders & lines --- */
+  --border-hairline: var(--neutral-ink-12);
+  --border-strong: var(--primary);
+  --rule-accent: var(--primary);
+
+  /* --- semantic status --- */
+  --status-info: var(--primary);
+  --status-info-surface: #e4edf8;
+  --status-success: #2f7a4f;
+  --status-success-surface: #e3f0e8;
+  --status-warning: #dcb235;
+  --status-warning-surface: #fbf0d2;
+  --status-danger: #b23a2e;
+  --status-danger-surface: #f7e4e1;
+
+  /* --- focus --- */
+  --focus-ring: var(--primary);
+}
