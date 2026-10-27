@@ -1,5 +1,5 @@
 {
-  "name": "pod-web",
+  "name": "pod-main",
   "private": true,
   "type": "module",
   "scripts": {

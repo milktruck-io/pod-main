@@ -1,2 +1,2 @@
-# pod-web
+# pod-main
 React frontend for POD
