@@ -1,0 +1,50 @@
+:root{
+/* Warm black */
+--ink-900:#16130F;--ink-800:#1F1B16;--ink-700:#2B261F;--ink-600:#3D372E;
+/* Bone / cream */
+--bone-50:#FBF8F2;--bone-100:#F6F1E7;--bone-200:#EDE5D6;--bone-300:#E0D5C1;--bone-400:#C9BBA3;
+/* Warm stone (text greys) */
+--stone-300:#B3A897;--stone-400:#8F8473;--stone-500:#6E6457;--stone-600:#544B40;
+/* Sunset orange */
+--sunset-100:#FBE2D3;--sunset-300:#F4A27A;--sunset-500:#E2582A;--sunset-600:#C8481E;--sunset-700:#A23A17;
+/* Muted sky blue */
+--sky-100:#E3ECF1;--sky-300:#B6CAD6;--sky-500:#7F9DB1;--sky-700:#4C6879;
+/* Status (warm-shifted) */
+--moss-100:#E4E8D5;--moss-600:#5B6B3A;
+--ochre-100:#F5E7C4;--ochre-600:#9A6B12;
+--clay-100:#F4D9D2;--clay-600:#A8392A;
+
+/* Semantic */
+--surface-page:var(--bone-100);
+--surface-raised:var(--bone-50);
+--surface-sunken:var(--bone-200);
+--surface-inverse:var(--ink-900);
+--surface-inverse-raised:var(--ink-800);
+--surface-accent:var(--sunset-500);
+--surface-sky:var(--sky-100);
+--surface-nav:rgba(246,241,231,.78);
+
+--text-primary:var(--ink-900);
+--text-secondary:var(--stone-600);
+--text-tertiary:var(--stone-500);
+--text-inverse:var(--bone-100);
+--text-inverse-secondary:var(--stone-300);
+--text-accent:var(--sunset-600);
+--text-on-accent:var(--ink-900);
+
+--border-strong:var(--ink-900);
+--border-default:var(--bone-300);
+--border-subtle:var(--bone-200);
+--border-inverse:var(--ink-600);
+
+--action-primary:var(--ink-900);
+--action-primary-hover:var(--ink-700);
+--action-accent:var(--sunset-500);
+--action-accent-hover:var(--sunset-600);
+--focus-ring:var(--sunset-500);
+
+--status-success-bg:var(--moss-100);--status-success-fg:var(--moss-600);
+--status-warning-bg:var(--ochre-100);--status-warning-fg:var(--ochre-600);
+--status-danger-bg:var(--clay-100);--status-danger-fg:var(--clay-600);
+--status-info-bg:var(--sky-100);--status-info-fg:var(--sky-700);
+}

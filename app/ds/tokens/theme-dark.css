@@ -1,0 +1,17 @@
+/* Dark mode — set data-theme="dark" on <html> (or any wrapper). Base ramps flip so components keep working; semantics are restated because var() resolves at declaration. */
+[data-theme="dark"]{
+--ink-900:#F6F1E7;--ink-800:#EDE5D6;--ink-700:#E0D5C1;--ink-600:#C9BBA3;
+--bone-50:#211C17;--bone-100:#16130F;--bone-200:#2B261F;--bone-300:#3D372E;--bone-400:#544B40;
+--stone-300:#B3A897;--stone-400:#8F8473;--stone-500:#A99D8B;--stone-600:#C9BEAD;
+--sunset-100:#3A2016;
+--sky-100:#1E272D;--sky-300:#4C6879;--sky-700:#B6CAD6;
+--moss-100:#252A1B;--moss-600:#B5C48A;--ochre-100:#352A12;--ochre-600:#E3B65A;--clay-100:#3A1C16;--clay-600:#F08A72;
+--surface-page:#16130F;--surface-raised:#211C17;--surface-sunken:#1C1814;--surface-inverse:#0D0B09;--surface-inverse-raised:#16130F;--surface-accent:#E2582A;--surface-sky:#1E272D;
+--surface-nav:rgba(22,19,15,.72);
+--text-primary:#F6F1E7;--text-secondary:#C9BEAD;--text-tertiary:#A99D8B;--text-inverse:#F6F1E7;--text-inverse-secondary:#B3A897;--text-accent:#F4A27A;--text-on-accent:#16130F;
+--border-strong:#F6F1E7;--border-default:#3D372E;--border-subtle:#2B261F;--border-inverse:#3D372E;
+--action-primary:#F6F1E7;--action-primary-hover:#E0D5C1;--action-accent:#E2582A;--action-accent-hover:#F06A3C;--focus-ring:#F4A27A;
+--status-success-bg:#252A1B;--status-success-fg:#B5C48A;--status-warning-bg:#352A12;--status-warning-fg:#E3B65A;--status-danger-bg:#3A1C16;--status-danger-fg:#F08A72;--status-info-bg:#1E272D;--status-info-fg:#B6CAD6;
+--shadow-m:0 8px 24px -12px rgba(0,0,0,.6);--shadow-overlay:0 24px 64px -24px rgba(0,0,0,.8);--scrim:rgba(0,0,0,.6);
+color-scheme:dark;
+}

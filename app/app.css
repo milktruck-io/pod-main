@@ -1,19 +1,46 @@
-@import "./tokens/fonts.css";
-@import "./tokens/icons.css";
-@import "./tokens/colors.css";
-@import "./tokens/typography.css";
-@import "./tokens/spacing.css";
-@import "./tokens/effects.css";
-@import "./tokens/motion.css";
-@import "./tokens/patterns.css";
+/* App stylesheet. The design system owns every token and the element baseline;
+   anything below the import is layout glue specific to this app. */
+@import "./ds/styles.css";
 
-* {
-  box-sizing: border-box;
+/* The design system's dark block sets color-scheme: dark. This is the light
+   counterpart, scoped so it cannot override it (equal specificity, later rule). */
+:root:not([data-theme="dark"]) {
+  color-scheme: light;
 }
 
-html,
-body {
-  margin: 0;
-  background: var(--surface-page);
-  color-scheme: light;
+/* Page shell — the 1240px measure and fluid gutter the design system specifies. */
+.pod-shell {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Mono eyebrow: the brutalist metadata layer. */
+.pod-eyebrow {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* Scrollbars inside wizard bodies stay quiet. */
+.pod-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bone-300) transparent;
+}
+.pod-scroll::-webkit-scrollbar { width: 10px; }
+.pod-scroll::-webkit-scrollbar-thumb {
+  background: var(--bone-300);
+  border-radius: var(--radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.pod-scroll::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
