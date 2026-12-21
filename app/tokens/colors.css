@@ -1,55 +1,61 @@
-/* Placeholder color system. Swap the base palette for real brand values. */
+/* POD Collective palette, from the brand board (Vol. 001). Dark by default. */
 :root {
-  /* --- base palette --- */
-  --primary: #2952cc;
-  --secondary: #64748b;
-  --accent: #f2994a;
+  /* --- brand palette --- */
+  --brand-black: #0b0a09;
+  --brand-ember: #ff5a1f;
+  --brand-obsidian: #0f1c1f;
+  --brand-bone: #f2eee6;
+
+  /* --- roles --- */
+  --primary: var(--brand-bone);
+  --secondary: #8a867f;
+  --accent: var(--brand-ember);
   --neutral-white: #ffffff;
-  --neutral-ink: #111827;
+  --neutral-ink: var(--brand-black);
 
   /* --- tints & shades, derived for states and layering only --- */
-  --primary-hover: #3a63e0;
-  --primary-press: #1f3f9e;
-  --primary-08: rgba(41, 82, 204, 0.08);
-  --primary-16: rgba(41, 82, 204, 0.16);
-  --neutral-50: #f8fafc;
-  --neutral-100: #f1f5f9;
-  --neutral-200: #e2e8f0;
-  --neutral-ink-70: rgba(17, 24, 39, 0.7);
-  --neutral-ink-45: rgba(17, 24, 39, 0.45);
-  --neutral-ink-12: rgba(17, 24, 39, 0.12);
+  --primary-hover: #ffffff;
+  --primary-press: #d9d4ca;
+  --primary-08: rgba(242, 238, 230, 0.08);
+  --primary-16: rgba(242, 238, 230, 0.16);
+  --bone-70: rgba(242, 238, 230, 0.7);
+  --bone-16: rgba(242, 238, 230, 0.16);
+
+  /* --- soft light: glows behind content, never behind small text --- */
+  --glow-ember: rgba(255, 90, 31, 0.85);
+  --glow-obsidian: rgba(52, 88, 98, 0.85);
 
   /* --- semantic surfaces --- */
-  --surface-page: var(--neutral-white);
-  --surface-card: var(--neutral-white);
-  --surface-sunken: var(--neutral-50);
-  --surface-inverse: var(--neutral-ink);
+  --surface-page: var(--brand-black);
+  --surface-card: var(--brand-obsidian);
+  --surface-sunken: var(--brand-black);
+  --surface-inverse: var(--brand-bone);
   --surface-accent: var(--accent);
 
   /* --- semantic text --- */
-  --text-heading: var(--neutral-ink);
-  --text-body: var(--neutral-ink);
-  --text-muted: var(--neutral-ink-70);
-  --text-on-inverse: var(--neutral-white);
-  --text-on-accent: var(--neutral-ink);
-  --text-link: var(--primary);
-  --text-link-hover: var(--primary-press);
+  --text-heading: var(--brand-bone);
+  --text-body: var(--brand-bone);
+  --text-muted: var(--bone-70);
+  --text-on-inverse: var(--brand-black);
+  --text-on-accent: var(--brand-black);
+  --text-link: var(--accent);
+  --text-link-hover: #ff7a4a;
 
   /* --- borders & lines --- */
-  --border-hairline: var(--neutral-ink-12);
-  --border-strong: var(--primary);
-  --rule-accent: var(--primary);
+  --border-hairline: var(--bone-16);
+  --border-strong: var(--brand-bone);
+  --rule-accent: var(--accent);
 
   /* --- semantic status --- */
-  --status-info: var(--primary);
-  --status-info-surface: #e4edf8;
-  --status-success: #2f7a4f;
-  --status-success-surface: #e3f0e8;
-  --status-warning: #dcb235;
-  --status-warning-surface: #fbf0d2;
-  --status-danger: #b23a2e;
-  --status-danger-surface: #f7e4e1;
+  --status-info: #8fc1cf;
+  --status-info-surface: #14292e;
+  --status-success: #7fcf9f;
+  --status-success-surface: #12281c;
+  --status-warning: #f0c75e;
+  --status-warning-surface: #2e2510;
+  --status-danger: #ff9b91;
+  --status-danger-surface: #351714;
 
   /* --- focus --- */
-  --focus-ring: var(--primary);
+  --focus-ring: var(--accent);
 }

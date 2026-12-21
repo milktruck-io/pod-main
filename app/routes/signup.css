@@ -6,11 +6,19 @@
   padding: var(--section-y-tight) var(--gutter-page);
   font-family: var(--font-body);
   color: var(--text-body);
+  background:
+    radial-gradient(circle at 88% 8%, var(--glow-obsidian), transparent min(44vw, 520px)),
+    radial-gradient(circle at 8% 96%, var(--glow-ember), transparent min(56vw, 620px)),
+    var(--surface-page);
 }
 
 .signup-page__panel {
   width: 100%;
-  max-width: 400px;
+  max-width: 448px;
+  padding: var(--card-pad);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: var(--stack-loose);

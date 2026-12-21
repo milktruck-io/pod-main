@@ -15,5 +15,5 @@ html,
 body {
   margin: 0;
   background: var(--surface-page);
-  color-scheme: light;
+  color-scheme: dark;
 }
