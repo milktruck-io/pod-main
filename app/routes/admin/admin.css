@@ -1,0 +1,113 @@
+/* Admin shell: side menu and main area. Values from docs/handoff/lead-tracker. */
+.admin {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--brand-black);
+  color: var(--brand-bone);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.admin :focus-visible {
+  outline: var(--border-width-strong) solid var(--brand-ember);
+  outline-offset: 2px;
+}
+
+.admin__aside {
+  flex: 1 1 232px;
+  padding: 28px 16px;
+  border-right: 1px solid #2e2b28;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.admin__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.admin__wordmark {
+  font-family: var(--font-wordmark);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.admin__collective,
+.admin__nav-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin__nav-label {
+  padding: 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--brand-ember);
+}
+
+.admin__nav-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 4px;
+}
+
+.admin__nav-link {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 500;
+  color: #c9c3b8;
+  text-decoration: none;
+  transition: var(--transition-control);
+}
+
+.admin__nav-link:hover {
+  background: #1c1a18;
+  color: var(--brand-bone);
+}
+
+.admin__nav-link[aria-current="page"] {
+  background: var(--brand-bone);
+  color: var(--brand-black);
+}
+
+.admin__nav-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.admin__main {
+  flex: 999 1 760px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* When the menu wraps above the board, rule it off below instead of beside. */
+@media (max-width: 1023px) {
+  .admin__aside {
+    border-right: 0;
+    border-bottom: 1px solid #2e2b28;
+    gap: 20px;
+    padding-bottom: 20px;
+  }
+}

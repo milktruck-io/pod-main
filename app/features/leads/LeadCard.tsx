@@ -1,0 +1,63 @@
+import type { DragEvent } from "react";
+import { STAGE_LABELS, TYPE_LABELS, type Lead, type LeadStage } from "./types";
+
+const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const day = (iso: string | null) => (iso ? dateFormat.format(new Date(iso)) : "");
+
+function stageDate(lead: Lead) {
+  if (lead.stage === "closed") return `Closed ${day(lead.closedAt)}`;
+  if (lead.stage === "signed_up") return `Signed up ${day(lead.signedUpAt)}`;
+  return `Added ${day(lead.createdAt)}`;
+}
+
+type LeadCardProps = {
+  lead: Lead;
+  /** The stage the card action moves the lead to. Null shows "On the team". */
+  nextStage: LeadStage | null;
+  onOpen: (lead: Lead) => void;
+  onMove: (lead: Lead, stage: LeadStage) => void;
+  onDragStart: (lead: Lead, event: DragEvent) => void;
+};
+
+export default function LeadCard({ lead, nextStage, onOpen, onMove, onDragStart }: LeadCardProps) {
+  const action = nextStage && `Mark ${STAGE_LABELS[nextStage].toLowerCase()}`;
+
+  return (
+    <article
+      className="lead-card"
+      data-lead-id={lead.id}
+      draggable
+      onDragStart={(event) => onDragStart(lead, event)}
+    >
+      <div className="lead-card__meta">
+        <span>{TYPE_LABELS[lead.type]}</span>
+        <span>{stageDate(lead)}</span>
+      </div>
+      <button
+        type="button"
+        className="lead-card__name"
+        aria-haspopup="dialog"
+        onClick={() => onOpen(lead)}
+      >
+        {lead.name}
+      </button>
+      {lead.contact && <div className="lead-card__contact">{lead.contact}</div>}
+      {lead.nextStep && <div>{lead.nextStep}</div>}
+      <div className="lead-card__foot">
+        <span className="lead-card__owner">{lead.owner ?? "Unassigned"}</span>
+        {nextStage ? (
+          <button
+            type="button"
+            className="lead-card__action"
+            aria-label={`${action}: ${lead.name}`}
+            onClick={() => onMove(lead, nextStage)}
+          >
+            {action}
+          </button>
+        ) : (
+          <span className="lead-card__done">On the team</span>
+        )}
+      </div>
+    </article>
+  );
+}

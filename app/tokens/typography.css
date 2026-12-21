@@ -5,7 +5,9 @@
   --font-display: "Inter", Helvetica, Arial, sans-serif;
   --font-body: "Inter", Helvetica, Arial, sans-serif;
   --font-ui: "Inter", Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, Menlo, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-headline: "Archivo Black", "Arial Black", sans-serif;
+  --font-wordmark: "Archivo", "Arial Black", sans-serif;
 
   --weight-regular: 400;
   --weight-medium: 500;
