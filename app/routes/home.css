@@ -15,30 +15,3 @@
   font-size: var(--size-display-lg);
   color: var(--text-heading);
 }
-
-.btn {
-  font-family: var(--type-button-font);
-  font-size: var(--type-button-size);
-  font-weight: var(--type-button-weight);
-  letter-spacing: var(--type-button-tracking);
-  padding: var(--control-pad-y) var(--control-pad-x);
-  border-radius: var(--radius-md);
-  border: var(--border-width) solid transparent;
-  cursor: pointer;
-  transition: var(--transition-control);
-}
-
-.btn--primary {
-  background: var(--primary);
-  color: var(--text-on-inverse);
-}
-
-.btn--primary:hover {
-  background: var(--primary-hover);
-}
-
-.btn--secondary {
-  background: transparent;
-  color: var(--text-link);
-  border-color: var(--border-hairline);
-}
