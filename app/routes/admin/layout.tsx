@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { Form, NavLink, Outlet } from "react-router";
 import { Wordmark } from "~/ds";
+import { requireAdmin } from "~/features/admin/session.server";
 import { ThemeToggle } from "~/theme";
+import type { Route } from "./+types/layout";
 import "./admin.css";
 
 /** What admin pages receive from this layout through useOutletContext. */
@@ -10,10 +12,14 @@ export interface AdminOutletContext {
   setLeadCount: (count: number | null) => void;
 }
 
+// Sends anyone who isn't signed in to /admin/login. This only guards the pages:
+// pod-api checks the admin's token itself on every request for data.
+export async function loader({ request }: Route.LoaderArgs) {
+  return { admin: await requireAdmin(request) };
+}
+
 // Only sections that exist go here, so no menu item leads nowhere.
-// TODO: guard this area once POD has logins and an admin role. Until then
-// anyone who can open the site can open /admin.
-export default function AdminLayout() {
+export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const [leadCount, setLeadCount] = useState<number | null>(null);
   const context: AdminOutletContext = { setLeadCount };
 
@@ -39,6 +45,12 @@ export default function AdminLayout() {
             </NavLink>
           </div>
         </nav>
+        <Form method="post" action="/admin/logout" className="admin__account">
+          <span className="admin__account-name">{loaderData.admin.name}</span>
+          <button type="submit" className="admin__sign-out">
+            Sign out
+          </button>
+        </Form>
       </aside>
       <main className="admin__main">
         <Outlet context={context} />

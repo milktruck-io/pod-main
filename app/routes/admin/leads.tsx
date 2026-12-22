@@ -5,13 +5,14 @@ import LeadPanel from "~/features/leads/LeadPanel";
 import {
   changeLeadStage,
   createLead,
-  LeadValidationError,
+  LeadError,
   listLeads,
-  moveInList,
+  movedLead,
+  placeLead,
   removeLead,
   restoreLead,
+  revertLead,
   updateLead,
-  usesSampleData,
 } from "~/features/leads/store";
 import {
   STAGE_LABELS,
@@ -68,7 +69,8 @@ type Toast = { message: string; tone: "info" | "error"; undo?: () => void };
 /** Where focus goes after the board changes: a lead's name, or Add lead. */
 type FocusTarget = { leadId: string } | "add" | null;
 
-const SAVE_FAILED = "Couldn't save this lead. Your changes are still here. Try again.";
+const reason = (error: unknown) =>
+  error instanceof LeadError ? error.message : "Something went wrong. Try again.";
 
 export default function Leads() {
   const { setLeadCount } = useOutletContext<AdminOutletContext>();
@@ -92,7 +94,12 @@ export default function Leads() {
         setLeads(loaded);
         setStatus("ready");
       },
-      () => live && setStatus("error"),
+      (error: unknown) => {
+        if (!live) return;
+        // Signed out since the page loaded: reloading leads to the sign-in page.
+        if (error instanceof LeadError && error.status === 401) window.location.reload();
+        else setStatus("error");
+      },
     );
     return () => {
       live = false;
@@ -130,35 +137,54 @@ export default function Leads() {
   const filtering = query.trim() !== "" || filter !== "all";
 
   /** Undo a saved change; afterwards focus goes to `focus`, since the Undo button disappears. */
-  const undoWith = (restore: () => Promise<Lead[]>, focus: FocusTarget) => async () => {
+  const undoWith = (restore: () => Promise<Lead>, focus: FocusTarget) => async () => {
     try {
       const restored = await restore();
       pendingFocus.current = focus;
-      setLeads(restored);
+      setLeads((current) => placeLead(current, restored));
       setToast({ tone: "info", message: "Change undone." });
-    } catch {
-      setToast({ tone: "error", message: "Couldn't undo that change. Try again.", undo: undoWith(restore, focus) });
+    } catch (error) {
+      setToast({
+        tone: "error",
+        message: `Couldn't undo that change. ${reason(error)}`,
+        undo: undoWith(restore, focus),
+      });
+    }
+  };
+
+  /** Undo adding a lead, by removing it again. */
+  const undoAdd = (id: string) => async () => {
+    try {
+      await removeLead(id);
+      pendingFocus.current = "add";
+      setLeads((current) => current.filter((l) => l.id !== id));
+      setToast({ tone: "info", message: "Change undone." });
+    } catch (error) {
+      setToast({
+        tone: "error",
+        message: `Couldn't undo that change. ${reason(error)}`,
+        undo: undoAdd(id),
+      });
     }
   };
 
   async function move(lead: Lead, stage: LeadStage, focusAfter = false) {
     if (lead.stage === stage) return;
-    const before = leads;
-    setLeads(moveInList(before, lead.id, stage));
+    setLeads((current) => placeLead(current, movedLead(lead, stage)));
     if (focusAfter) pendingFocus.current = { leadId: lead.id };
     try {
-      const { leads: saved, previous } = await changeLeadStage(lead.id, stage);
-      setLeads(saved);
+      const saved = await changeLeadStage(lead.id, stage);
+      setLeads((current) => placeLead(current, saved));
       setToast({
         tone: "info",
         message: `${lead.name} moved to ${STAGE_LABELS[stage]}.`,
-        undo: undoWith(() => restoreLead(previous), { leadId: lead.id }),
+        undo: undoWith(() => revertLead(lead, saved), { leadId: lead.id }),
       });
-    } catch {
-      setLeads(before);
+    } catch (error) {
+      setLeads((current) => placeLead(current, lead));
       setToast({
         tone: "error",
-        message: `Couldn't move ${lead.name}. It's back in ${STAGE_LABELS[lead.stage]}.`,
+        message: `Couldn't move ${lead.name}, so it's back in ${STAGE_LABELS[lead.stage]}. ${reason(error)}`,
       });
     }
   }
@@ -177,26 +203,26 @@ export default function Leads() {
     const editing = panel?.lead;
     try {
       if (editing) {
-        const { leads: saved, lead, previous } = await updateLead(editing.id, input);
-        setLeads(saved);
+        const lead = await updateLead(editing, input);
+        setLeads((current) => placeLead(current, lead));
         setToast({
           tone: "info",
           message: `${lead.name} saved.`,
-          undo: undoWith(() => restoreLead(previous), { leadId: lead.id }),
+          undo: undoWith(() => revertLead(editing, lead), { leadId: lead.id }),
         });
       } else {
-        const { leads: saved, lead } = await createLead(input);
-        setLeads(saved);
+        const lead = await createLead(input);
+        setLeads((current) => placeLead(current, lead));
         setToast({
           tone: "info",
           message: `${lead.name} added to ${STAGE_LABELS[lead.stage]}.`,
-          undo: undoWith(async () => (await removeLead(lead.id)).leads, "add"),
+          undo: undoAdd(lead.id),
         });
       }
       closePanel();
       return null;
     } catch (error) {
-      return error instanceof LeadValidationError ? error.message : SAVE_FAILED;
+      return `Couldn't save this lead. Your changes are still here. ${reason(error)}`;
     }
   }
 
@@ -204,17 +230,17 @@ export default function Leads() {
     const lead = panel?.lead;
     if (!lead) return null;
     try {
-      const { leads: saved, previous } = await removeLead(lead.id);
-      setLeads(saved);
+      await removeLead(lead.id);
+      setLeads((current) => current.filter((l) => l.id !== lead.id));
       setToast({
         tone: "info",
         message: `${lead.name} removed.`,
-        undo: undoWith(() => restoreLead(previous), { leadId: lead.id }),
+        undo: undoWith(() => restoreLead(lead.id), { leadId: lead.id }),
       });
       closePanel("add");
       return null;
-    } catch {
-      return "Couldn't remove this lead. Try again.";
+    } catch (error) {
+      return `Couldn't remove this lead. ${reason(error)}`;
     }
   }
 
@@ -238,9 +264,7 @@ export default function Leads() {
 
         <div className="leads__title-row">
           <div className="leads__title-block">
-            <div className="pod-eyebrow">
-              Admin · {usesSampleData ? "Sample data" : "Saved in this browser"}
-            </div>
+            <div className="pod-eyebrow">Admin</div>
             <h1 className="leads__title">Leads</h1>
           </div>
           <button

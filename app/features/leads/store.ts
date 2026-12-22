@@ -1,168 +1,162 @@
-// Lead storage for the admin Leads board.
-//
-// DEMO ONLY: leads are kept in this browser's localStorage, so they are not
-// private, not shared between people, and not protected by any admin check.
-// Swap these functions for calls to a real API (with server-side admin checks
-// and validation) before using the board for real leads. Every function is
-// async so the board does not need to change when that happens.
-import { sampleLeads } from "./sample";
-import {
-  LEAD_STAGES,
-  LEAD_TYPES,
-  type Lead,
-  type LeadInput,
-  type LeadSnapshot,
-  type LeadStage,
-} from "./types";
+// Lead storage for the admin Leads board: pod-api, reached through pod-main's
+// server at /admin/api/leads, which adds the signed-in admin's token.
+import type { Lead, LeadInput, LeadStage } from "./types";
 
-const STORAGE_KEY = "pod.admin.leads.v1";
+const BASE = "/admin/api/leads";
 
 export const NAME_REQUIRED = "Add the show or brand name to save this lead.";
 
-/** Seed the invented sample leads into an empty board. */
-export const usesSampleData =
-  import.meta.env.DEV || import.meta.env.VITE_SAMPLE_LEADS === "true";
+/** A failed request. Its message is written for the person using the board. */
+export class LeadError extends Error {
+  readonly status: number;
 
-/** Raised when input breaks a rule; its message is safe to show people. */
-export class LeadValidationError extends Error {}
-
-export interface LeadChange {
-  leads: Lead[];
-  lead: Lead;
-  previous: LeadSnapshot;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
 }
+
+/** A lead as pod-api sends it. */
+interface ApiLead {
+  id: number;
+  name: string;
+  lead_type: Lead["type"];
+  stage: LeadStage;
+  contact: string | null;
+  email: string | null;
+  owner_name: string | null;
+  next_step: string | null;
+  notes: string | null;
+  created_at: string;
+  signed_up_at: string | null;
+  closed_at: string | null;
+  stage_changed_at: string;
+}
+
+type Changes = Partial<Omit<Lead, "id" | "createdAt">>;
+
+const API_NAMES = {
+  name: "name",
+  type: "lead_type",
+  stage: "stage",
+  contact: "contact",
+  email: "email",
+  owner: "owner_name",
+  nextStep: "next_step",
+  notes: "notes",
+  signedUpAt: "signed_up_at",
+  closedAt: "closed_at",
+  stageChangedAt: "stage_changed_at",
+} satisfies Record<keyof Changes, keyof ApiLead>;
 
 export async function listLeads(): Promise<Lead[]> {
-  return read();
+  return (await request<ApiLead[]>("GET")).map(fromApi);
 }
 
-export async function createLead(input: LeadInput): Promise<{ leads: Lead[]; lead: Lead }> {
-  const fields = clean(input);
-  const now = new Date().toISOString();
-  const lead = enterStage(
-    {
-      ...fields,
-      id: crypto.randomUUID(),
-      stage: "outreach",
-      createdAt: now,
-      signedUpAt: null,
-      closedAt: null,
-    },
-    fields.stage,
-    now,
+export async function createLead(input: LeadInput): Promise<Lead> {
+  return fromApi(await request<ApiLead>("POST", "", toApi(input)));
+}
+
+/** Save an edit. Sends only what changed, so it can't undo a teammate's edit to another field. */
+export async function updateLead(lead: Lead, input: LeadInput): Promise<Lead> {
+  const changes = changedFields(input, lead);
+  if (Object.keys(changes).length === 0) return lead;
+  return fromApi(await request<ApiLead>("PATCH", `/${lead.id}`, toApi(changes)));
+}
+
+export async function changeLeadStage(id: string, stage: LeadStage): Promise<Lead> {
+  return fromApi(await request<ApiLead>("PATCH", `/${id}`, toApi({ stage })));
+}
+
+/** Undo an edit or a move: put back the old values of the fields it changed, dates included. */
+export async function revertLead(before: Lead, after: Lead): Promise<Lead> {
+  const changes = changedFields(before, after);
+  if (Object.keys(changes).length === 0) return before;
+  return fromApi(await request<ApiLead>("POST", `/${before.id}/revert`, toApi(changes)));
+}
+
+export async function removeLead(id: string): Promise<void> {
+  await request("DELETE", `/${id}`);
+}
+
+export async function restoreLead(id: string): Promise<Lead> {
+  return fromApi(await request<ApiLead>("POST", `/${id}/restore`));
+}
+
+/** Add or replace a lead in a list, in pod-api's order: most recently moved first. */
+export function placeLead(leads: Lead[], lead: Lead): Lead[] {
+  return [...leads.filter((l) => l.id !== lead.id), lead].sort(
+    (a, b) => Date.parse(b.stageChangedAt) - Date.parse(a.stageChangedAt) || Number(b.id) - Number(a.id),
   );
-  const leads = [lead, ...read()];
-  write(leads);
-  return { leads, lead };
 }
 
-export async function updateLead(id: string, input: LeadInput): Promise<LeadChange> {
-  const { stage, ...fields } = clean(input);
-  return change(id, (lead, now) => enterStage({ ...lead, ...fields }, stage, now));
-}
-
-export async function changeLeadStage(id: string, stage: LeadStage): Promise<LeadChange> {
-  if (!LEAD_STAGES.includes(stage)) throw new LeadValidationError("Pick a stage.");
-  return change(id, (lead, now) => enterStage(lead, stage, now));
-}
-
-export async function removeLead(id: string): Promise<{ leads: Lead[]; previous: LeadSnapshot }> {
-  const leads = read();
-  const index = findIndex(leads, id);
-  const next = leads.filter((l) => l.id !== id);
-  write(next);
-  return { leads: next, previous: { lead: leads[index], index } };
-}
-
-/** Put a lead back exactly as it was, at its old position (for Undo). */
-export async function restoreLead({ lead, index }: LeadSnapshot): Promise<Lead[]> {
-  const leads = read().filter((l) => l.id !== lead.id);
-  leads.splice(Math.min(index, leads.length), 0, lead);
-  write(leads);
-  return leads;
-}
-
-/**
- * Move a lead to a stage in a list without saving: used to update the board
- * before the save finishes. A moved lead goes to the top of the list.
- */
-export function moveInList(leads: Lead[], id: string, stage: LeadStage): Lead[] {
-  const lead = leads.find((l) => l.id === id);
-  if (!lead || lead.stage === stage) return leads;
-  return [enterStage(lead, stage, new Date().toISOString()), ...leads.filter((l) => l.id !== id)];
-}
-
-function change(id: string, edit: (lead: Lead, now: string) => Lead): LeadChange {
-  const leads = read();
-  const index = findIndex(leads, id);
-  const old = leads[index];
-  const lead = edit(old, new Date().toISOString());
-  const next =
-    lead.stage === old.stage
-      ? leads.map((l) => (l.id === id ? lead : l))
-      : [lead, ...leads.filter((l) => l.id !== id)];
-  write(next);
-  return { leads: next, lead, previous: { lead: old, index } };
-}
-
-/** Set the timestamp of the stage a lead enters; clear later ones on a move back. */
-function enterStage(lead: Lead, stage: LeadStage, now: string): Lead {
-  if (lead.stage === stage) return lead;
+/** How a lead should look once moved, to show before the save finishes. */
+export function movedLead(lead: Lead, stage: LeadStage): Lead {
+  const now = new Date().toISOString();
   return {
     ...lead,
     stage,
+    stageChangedAt: now,
     signedUpAt: stage === "signed_up" ? now : stage === "outreach" ? null : lead.signedUpAt,
     closedAt: stage === "closed" ? now : null,
   };
 }
 
-function clean(input: LeadInput): LeadInput {
-  const text = (value: string | null) => value?.trim() || null;
-  const name = input.name.trim();
-  if (!name) throw new LeadValidationError(NAME_REQUIRED);
-  if (!LEAD_STAGES.includes(input.stage)) throw new LeadValidationError("Pick a stage.");
-  if (!LEAD_TYPES.includes(input.type)) throw new LeadValidationError("Pick creator or advertiser.");
+function changedFields(next: Changes, current: Lead): Changes {
+  return Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) => key in API_NAMES && value !== current[key as keyof Changes],
+    ),
+  );
+}
+
+function toApi(changes: Changes) {
   return {
-    name,
-    type: input.type,
-    stage: input.stage,
-    contact: text(input.contact),
-    email: text(input.email),
-    owner: text(input.owner),
-    nextStep: text(input.nextStep),
-    notes: text(input.notes),
+    lead: Object.fromEntries(
+      Object.entries(changes).map(([key, value]) => [API_NAMES[key as keyof Changes], value]),
+    ),
   };
 }
 
-function findIndex(leads: Lead[], id: string): number {
-  const index = leads.findIndex((l) => l.id === id);
-  if (index === -1) throw new Error("That lead no longer exists.");
-  return index;
+function fromApi(lead: ApiLead): Lead {
+  return {
+    id: String(lead.id),
+    name: lead.name,
+    type: lead.lead_type,
+    stage: lead.stage,
+    contact: lead.contact,
+    email: lead.email,
+    owner: lead.owner_name,
+    nextStep: lead.next_step,
+    notes: lead.notes,
+    createdAt: lead.created_at,
+    signedUpAt: lead.signed_up_at,
+    closedAt: lead.closed_at,
+    stageChangedAt: lead.stage_changed_at,
+  };
 }
 
-function read(): Lead[] {
-  const raw = window.localStorage.getItem(STORAGE_KEY);
-  if (raw === null) {
-    const seed = usesSampleData ? sampleLeads() : [];
-    write(seed);
-    return seed;
+async function request<T>(method: string, path = "", body?: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(BASE + path, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new LeadError(0, "Can't reach POD. Check your connection and try again.");
   }
-  const stored: unknown = JSON.parse(raw);
-  if (!Array.isArray(stored)) throw new Error("Saved leads are unreadable.");
-  return stored.filter(isLead);
-}
-
-function write(leads: Lead[]) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
-}
-
-function isLead(value: unknown): value is Lead {
-  const l = value as Partial<Lead> | null;
-  return (
-    typeof l?.id === "string" &&
-    typeof l.name === "string" &&
-    LEAD_STAGES.includes(l.stage as LeadStage) &&
-    LEAD_TYPES.includes(l.type as Lead["type"]) &&
-    typeof l.createdAt === "string"
-  );
+  if (response.status === 401) {
+    throw new LeadError(401, "You've been signed out. Sign in from another tab, then try again here.");
+  }
+  if (response.status === 404) {
+    throw new LeadError(404, "That lead was removed. Reload the page to see the latest board.");
+  }
+  if (!response.ok) {
+    const failure = (await response.json().catch(() => null)) as { messages?: string[] } | null;
+    const shown = response.status === 422 || response.status === 503 ? failure?.messages?.join(". ") : null;
+    throw new LeadError(response.status, shown || "Something went wrong. Try again.");
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T;
 }

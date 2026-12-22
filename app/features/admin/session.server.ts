@@ -1,0 +1,69 @@
+import { createCookie, data, redirect } from "react-router";
+import { adminApi } from "./api.server";
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+// Holds pod-api's token. It needs no signature: pod-api checks the token on
+// every request, so a made-up one is simply refused. Scripts can't read it.
+const tokenCookie = createCookie("pod_admin", {
+  path: "/",
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+});
+
+export async function getToken(request: Request): Promise<string | null> {
+  const value: unknown = await tokenCookie.parse(request.headers.get("Cookie"));
+  return typeof value === "string" && value ? value : null;
+}
+
+const clearedCookie = () => tokenCookie.serialize("", { maxAge: 0 });
+
+/** The signed-in admin, or null. Throws a 503 page if pod-api is down. */
+export async function getAdmin(request: Request): Promise<AdminUser | null> {
+  const token = await getToken(request);
+  if (!token) return null;
+  const response = await adminApi("session", { token });
+  if (response.status === 401) return null;
+  if (!response.ok) {
+    throw data(null, { status: 503, statusText: "Can't reach the POD API right now. Try again in a moment." });
+  }
+  return ((await response.json()) as { admin: AdminUser }).admin;
+}
+
+/** For loaders of admin pages: the signed-in admin, or off to the sign-in page. */
+export async function requireAdmin(request: Request): Promise<AdminUser> {
+  const admin = await getAdmin(request);
+  if (!admin) throw redirect("/admin/login", { headers: { "Set-Cookie": await clearedCookie() } });
+  return admin;
+}
+
+/** Sign in. Resolves to a redirect to the admin area, or the message to show. */
+export async function signIn(email: string, password: string): Promise<Response | { status: number; message: string }> {
+  const response = await adminApi("session", {
+    method: "POST",
+    body: JSON.stringify({ session: { email, password } }),
+  });
+  const body = (await response.json().catch(() => null)) as {
+    token?: string;
+    expires_at?: string;
+    messages?: string[];
+  } | null;
+
+  if (!response.ok || !body?.token || !body.expires_at) {
+    const status = response.ok ? 502 : response.status;
+    return { status, message: body?.messages?.[0] ?? "Couldn't sign you in. Try again." };
+  }
+  const cookie = await tokenCookie.serialize(body.token, { expires: new Date(body.expires_at) });
+  return redirect("/admin/leads", { headers: { "Set-Cookie": cookie } });
+}
+
+export async function signOut(request: Request): Promise<Response> {
+  const token = await getToken(request);
+  if (token) await adminApi("session", { method: "DELETE", token });
+  return redirect("/admin/login", { headers: { "Set-Cookie": await clearedCookie() } });
+}

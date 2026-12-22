@@ -77,6 +77,37 @@
   font-size: 12px;
 }
 
+.admin__account {
+  margin-top: auto;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin__account-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.admin__sign-out {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/1 var(--font-sans);
+  color: var(--text-accent);
+  cursor: pointer;
+}
+
+.admin__sign-out:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .admin__main {
   flex: 999 1 760px;
   min-width: 0;

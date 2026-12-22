@@ -19,19 +19,15 @@ export interface Lead {
   createdAt: string;
   signedUpAt: string | null;
   closedAt: string | null;
+  /** When it entered its current stage. The board is sorted by this. */
+  stageChangedAt: string;
 }
 
-/** The fields a person edits. Timestamps are set by the store. */
+/** The fields a person edits. Timestamps are set by pod-api. */
 export type LeadInput = Pick<
   Lead,
   "name" | "type" | "stage" | "contact" | "email" | "owner" | "nextStep" | "notes"
 >;
-
-/** Where a lead was before a change, so Undo can put it back. */
-export interface LeadSnapshot {
-  lead: Lead;
-  index: number;
-}
 
 export const STAGE_LABELS: Record<LeadStage, string> = {
   outreach: "Outreach",
