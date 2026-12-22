@@ -8,6 +8,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { THEME_INIT_SCRIPT } from "./theme";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -20,9 +21,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>POD</title>
         <Meta />
         <Links />
+        {/* Sets data-theme before first paint so the page never flashes the
+            wrong palette on load. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
         {children}

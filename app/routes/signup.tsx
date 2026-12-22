@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
-import { data, Form, useNavigation } from "react-router";
-import Button from "~/components/Button";
+import { data, Form, Link, useNavigation } from "react-router";
 import TextField from "~/components/TextField";
+import { Button, Wordmark } from "~/ds";
+import { ThemedSpray, ThemeToggle } from "~/theme";
 import type { Route } from "./+types/signup";
 import "./signup.css";
 
@@ -71,6 +72,13 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 
   return (
     <main className="signup-page">
+      <ThemedSpray palette="dusk" preset="edge" intensity={0.6} />
+      <div className="signup-page__bar">
+        <Link to="/">
+          <Wordmark size={34} />
+        </Link>
+        <ThemeToggle />
+      </div>
       <div className="signup-page__panel">
         <header>
           <h1 className="signup-page__heading">Create your creator account</h1>
@@ -117,7 +125,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
             required
             error={errors?.password_confirmation}
           />
-          <Button type="submit" disabled={submitting}>
+          <Button type="submit" variant="accent" fullWidth disabled={submitting}>
             {submitting ? "Creating account…" : "Create account"}
           </Button>
         </Form>

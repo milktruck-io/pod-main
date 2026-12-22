@@ -1,19 +1,226 @@
-@import "./tokens/fonts.css";
-@import "./tokens/icons.css";
-@import "./tokens/colors.css";
-@import "./tokens/typography.css";
-@import "./tokens/spacing.css";
-@import "./tokens/effects.css";
-@import "./tokens/motion.css";
-@import "./tokens/patterns.css";
+/* App stylesheet. The design system owns every token and the element baseline;
+   anything below the import is layout glue specific to this app. */
+@import "./ds/styles.css";
 
-* {
-  box-sizing: border-box;
+/* The design system's dark block sets color-scheme: dark. This is the light
+   counterpart, scoped so it cannot override it (equal specificity, later rule). */
+:root:not([data-theme="dark"]) {
+  color-scheme: light;
 }
 
-html,
-body {
+/* Page shell — the 1240px measure and fluid gutter the design system specifies. */
+.pod-shell {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Mono eyebrow: the brutalist metadata layer. */
+.pod-eyebrow {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* ---- Marketplace layout -------------------------------------------------
+   Wide: filters sit in their own column beside the results.
+   Narrow (<= 900px): the column would squeeze the card grid down to a single
+   card per row, so the panel leaves the flow and becomes a left drawer opened
+   by a floating button. The breakpoint is handled in CSS rather than with a JS
+   media query so the server-rendered markup is already correct and mobile never
+   flashes a sidebar it is about to collapse. */
+.pod-market {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Desktop only: the user collapsed the filter column. */
+.pod-market[data-filters="hidden"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pod-market-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 28px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  align-self: start;
+  position: sticky;
+  top: 96px;
+}
+
+.pod-market[data-filters="hidden"] .pod-market-filters {
+  display: none;
+}
+
+/* The drawer's own close button and the floating opener are desktop-irrelevant. */
+.pod-filters-close,
+.pod-market-fab {
+  display: none;
+}
+
+.pod-market-scrim {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .pod-market,
+  .pod-market[data-filters="hidden"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The panel becomes a drawer. It stays in the same place in the DOM — only
+     its box changes — so there is one instance of the filter state, not two. */
+  .pod-market[data-filters="hidden"] .pod-market-filters,
+  .pod-market-filters {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    /* `align-self: start` from the sticky-column rule above also applies to an
+       absolutely-positioned box, which makes it shrink to its content height
+       instead of stretching between top:0 and bottom:0 — so the drawer would
+       grow past a short viewport rather than scrolling inside it. */
+    align-self: stretch;
+    width: min(340px, 86vw);
+    max-width: 100%;
+    z-index: 120;
+    margin: 0;
+    border-width: 0 1px 0 0;
+    border-radius: 0 var(--radius-l) var(--radius-l) 0;
+    overflow-y: auto;
+    box-shadow: var(--shadow-overlay);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base);
+  }
+
+  /* Closed, it must not be reachable by tab — hence visibility, not just transform. */
+  .pod-market-filters[data-open="true"] {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .pod-market-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: var(--scrim);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .pod-filters-close {
+    display: inline-flex;
+  }
+
+  .pod-market-fab {
+    display: block;
+    position: fixed;
+    left: var(--gutter);
+    bottom: var(--gutter);
+    z-index: 100;
+  }
+
+  /* The inline filter toggle in the controls row is replaced by the opener. */
+  .pod-filter-toggle {
+    display: none;
+  }
+
+  /* Don't let the page scroll behind an open drawer. */
+  .pod-no-scroll {
+    overflow: hidden;
+  }
+}
+
+/* Row lists — Manage campaigns, and the marketplace's list view.
+   Deliberately NOT `overflow: hidden`: that clips each row's action tooltips,
+   which are absolutely positioned inside the row. The rounded corners are
+   achieved by rounding the first and last rows instead, so overflowing children
+   can still escape the list. The separator lives here rather than inline on the
+   row so that :last-child can drop it (an inline style would outrank this). */
+.pod-rows {
+  list-style: none;
   margin: 0;
-  background: var(--surface-page);
-  color-scheme: dark;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+}
+
+.pod-rows > li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.pod-rows > li:first-child {
+  border-top-left-radius: calc(var(--radius-l) - 1px);
+  border-top-right-radius: calc(var(--radius-l) - 1px);
+}
+
+.pod-rows > li:last-child {
+  border-bottom: 0;
+  border-bottom-left-radius: calc(var(--radius-l) - 1px);
+  border-bottom-right-radius: calc(var(--radius-l) - 1px);
+}
+
+/* Row action tooltips are a pointer affordance, and the design system keeps them
+   in the DOM at opacity 0 rather than unmounting them. Absolutely-positioned
+   elements still count toward the scroll area, so near the right edge they widen
+   the page even while invisible — which is how they used to force a horizontal
+   scrollbar once the list stopped clipping them. Below this breakpoint there is
+   no hover to speak of, so drop them entirely; IconButton still carries a title
+   attribute for the hint. */
+/* Tighten the row before it can force the page to scroll sideways. The status
+   chip steps aside first: the coloured rail at the start of each row already
+   says whether a campaign is live, and the filter tabs carry the exact status. */
+@media (max-width: 760px) {
+  .pod-rows > li {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .pod-row-status {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .pod-row-actions [role="tooltip"] {
+    display: none;
+  }
+}
+
+/* Scrollbars inside wizard bodies stay quiet. */
+.pod-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bone-300) transparent;
+}
+.pod-scroll::-webkit-scrollbar { width: 10px; }
+.pod-scroll::-webkit-scrollbar-thumb {
+  background: var(--bone-300);
+  border-radius: var(--radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.pod-scroll::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
