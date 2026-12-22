@@ -41,6 +41,7 @@ export default function LeadCard({ lead, nextStage, onOpen, onMove, onDragStart 
       >
         {lead.name}
       </button>
+      {lead.niche && <div className="lead-card__niche">{lead.niche}</div>}
       {lead.contact && <div className="lead-card__contact">{lead.contact}</div>}
       {lead.nextStep && <div>{lead.nextStep}</div>}
       <div className="lead-card__foot">

@@ -15,6 +15,7 @@ type Draft = {
   stage: LeadStage;
   type: LeadType;
   name: string;
+  niche: string;
   contact: string;
   email: string;
   owner: string;
@@ -26,6 +27,7 @@ type TextField = Exclude<keyof Draft, "stage" | "type" | "notes">;
 
 const FIELDS: [TextField, string, string][] = [
   ["name", "Show or brand", "text"],
+  ["niche", "Niche", "text"],
   ["contact", "Contact person", "text"],
   ["email", "Email", "email"],
   ["owner", "Owner", "text"],
@@ -49,6 +51,7 @@ export default function LeadPanel({ lead, onSave, onRemove, onClose }: LeadPanel
     stage: lead?.stage ?? "outreach",
     type: lead?.type ?? "creator",
     name: lead?.name ?? "",
+    niche: lead?.niche ?? "",
     contact: lead?.contact ?? "",
     email: lead?.email ?? "",
     owner: lead?.owner ?? "",
@@ -94,6 +97,7 @@ export default function LeadPanel({ lead, onSave, onRemove, onClose }: LeadPanel
       onSave({
         name: draft.name,
         type: draft.type,
+        niche: optional(draft.niche),
         stage: draft.stage,
         contact: optional(draft.contact),
         email: optional(draft.email),

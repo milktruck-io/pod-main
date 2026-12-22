@@ -21,6 +21,7 @@ interface ApiLead {
   id: number;
   name: string;
   lead_type: Lead["type"];
+  niche: string | null;
   stage: LeadStage;
   contact: string | null;
   email: string | null;
@@ -38,6 +39,7 @@ type Changes = Partial<Omit<Lead, "id" | "createdAt">>;
 const API_NAMES = {
   name: "name",
   type: "lead_type",
+  niche: "niche",
   stage: "stage",
   contact: "contact",
   email: "email",
@@ -123,6 +125,7 @@ function fromApi(lead: ApiLead): Lead {
     id: String(lead.id),
     name: lead.name,
     type: lead.lead_type,
+    niche: lead.niche,
     stage: lead.stage,
     contact: lead.contact,
     email: lead.email,

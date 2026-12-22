@@ -9,6 +9,8 @@ export interface Lead {
   /** Show or brand. Required. */
   name: string;
   type: LeadType;
+  /** What the show or brand is about, e.g. "True crime". */
+  niche: string | null;
   stage: LeadStage;
   contact: string | null;
   email: string | null;
@@ -26,7 +28,7 @@ export interface Lead {
 /** The fields a person edits. Timestamps are set by pod-api. */
 export type LeadInput = Pick<
   Lead,
-  "name" | "type" | "stage" | "contact" | "email" | "owner" | "nextStep" | "notes"
+  "name" | "type" | "niche" | "stage" | "contact" | "email" | "owner" | "nextStep" | "notes"
 >;
 
 export const STAGE_LABELS: Record<LeadStage, string> = {

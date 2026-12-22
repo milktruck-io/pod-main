@@ -271,6 +271,7 @@
   text-underline-offset: 3px;
 }
 
+.lead-card__niche,
 .lead-card__contact {
   color: var(--text-secondary);
 }
