@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
+import { Wordmark } from "~/ds";
+import { ThemeToggle } from "~/theme";
 import "./admin.css";
 
 /** What admin pages receive from this layout through useOutletContext. */
@@ -19,11 +21,11 @@ export default function AdminLayout() {
     <div className="admin">
       <aside className="admin__aside">
         <div className="admin__brand">
-          <span className="admin__wordmark">POD</span>
-          <span className="admin__collective">Collective</span>
+          <Wordmark size={34} />
+          <ThemeToggle />
         </div>
         <nav className="admin__nav" aria-labelledby="admin-nav-label">
-          <div id="admin-nav-label" className="admin__nav-label">
+          <div id="admin-nav-label" className="admin__nav-label pod-eyebrow">
             Admin
           </div>
           <div className="admin__nav-list">

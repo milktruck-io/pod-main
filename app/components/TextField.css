@@ -1,44 +1,42 @@
+/* Matches the design system's Input. That component can't take a name,
+   autocomplete or ARIA attributes, which a submitted form needs. */
 .text-field {
   display: flex;
   flex-direction: column;
-  gap: var(--stack-tight);
+  gap: var(--space-2);
 }
 
 .text-field__label {
-  font-size: var(--size-body-sm);
-  font-weight: var(--weight-medium);
-  color: var(--text-heading);
+  font: 500 13px/1.2 var(--font-sans);
+  color: var(--text-primary);
 }
 
 .text-field__input {
   width: 100%;
-  padding: var(--control-pad-y) var(--space-3);
-  font-family: var(--font-body);
-  font-size: var(--size-body);
-  line-height: var(--leading-body);
-  color: var(--text-body);
-  background: var(--surface-sunken);
-  border: var(--border-width) solid var(--secondary);
-  border-radius: var(--radius-md);
-  transition: var(--transition-control);
+  height: var(--control-h-m);
+  padding: 0 14px;
+  font: 400 15px/1.4 var(--font-sans);
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: var(--border-w) solid var(--stone-400);
+  border-radius: var(--radius-s);
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 
 .text-field__input:focus-visible {
-  outline: var(--border-width-strong) solid var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 
 .text-field__input[aria-invalid="true"] {
-  border-color: var(--status-danger);
+  border-color: var(--status-danger-fg);
 }
 
 .text-field__message {
-  margin: 0;
-  font-size: var(--size-label);
-  line-height: var(--leading-tight);
-  color: var(--text-muted);
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--text-tertiary);
 }
 
 .text-field__message--error {
-  color: var(--status-danger);
+  color: var(--status-danger-fg);
 }

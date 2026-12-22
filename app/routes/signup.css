@@ -1,55 +1,62 @@
 .signup-page {
+  position: relative;
+  overflow: hidden;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--section-y-tight) var(--gutter-page);
-  font-family: var(--font-body);
-  color: var(--text-body);
-  background:
-    radial-gradient(circle at 88% 8%, var(--glow-obsidian), transparent min(44vw, 520px)),
-    radial-gradient(circle at 8% 96%, var(--glow-ember), transparent min(56vw, 620px)),
-    var(--surface-page);
+  gap: var(--space-5);
+  padding: var(--space-7) var(--gutter);
+}
+
+.signup-page__bar,
+.signup-page__panel {
+  position: relative;
+  width: 100%;
+  max-width: 448px;
+}
+
+.signup-page__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.signup-page__bar a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .signup-page__panel {
-  width: 100%;
-  max-width: 448px;
-  padding: var(--card-pad);
-  background: var(--surface-card);
-  border: var(--border-width) solid var(--border-hairline);
-  border-radius: var(--radius-lg);
+  padding: 28px;
+  background: var(--surface-raised);
+  border: var(--border-w) solid var(--border-default);
+  border-radius: var(--radius-l);
   display: flex;
   flex-direction: column;
-  gap: var(--stack-loose);
+  gap: var(--space-6);
 }
 
 .signup-page__heading {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--size-display-md);
-  line-height: var(--leading-display);
-  color: var(--text-heading);
+  font: var(--type-heading);
 }
 
 .signup-page__intro {
-  margin: var(--stack-tight) 0 0;
-  line-height: var(--leading-body);
-  color: var(--text-muted);
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
 }
 
 .signup-page__form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: 20px;
 }
 
 .signup-page__alert {
-  margin: 0;
   padding: var(--space-3) var(--space-4);
-  font-size: var(--size-body-sm);
-  line-height: var(--leading-body);
-  color: var(--status-danger);
-  background: var(--status-danger-surface);
-  border-radius: var(--radius-md);
+  font-size: var(--fs-body-s);
+  color: var(--status-danger-fg);
+  background: var(--status-danger-bg);
+  border-radius: var(--radius-s);
 }

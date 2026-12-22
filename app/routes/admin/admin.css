@@ -1,24 +1,24 @@
-/* Admin shell: side menu and main area. Values from docs/handoff/lead-tracker. */
+/* Admin shell: side menu and main area. Layout from docs/handoff/lead-tracker, look from ~/ds. */
 .admin {
   min-height: 100vh;
   display: flex;
   flex-wrap: wrap;
-  background: var(--brand-black);
-  color: var(--brand-bone);
-  font-family: var(--font-body);
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.45;
 }
 
 .admin :focus-visible {
-  outline: var(--border-width-strong) solid var(--brand-ember);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .admin__aside {
   flex: 1 1 232px;
   padding: 28px 16px;
-  border-right: 1px solid #2e2b28;
+  border-right: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -26,25 +26,10 @@
 
 .admin__brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
   padding: 0 12px;
-}
-
-.admin__wordmark {
-  font-family: var(--font-wordmark);
-  font-weight: 900;
-  font-stretch: 125%;
-  font-size: 22px;
-  line-height: 1;
-}
-
-.admin__collective,
-.admin__nav-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .admin__nav {
@@ -55,9 +40,6 @@
 
 .admin__nav-label {
   padding: 0 12px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--brand-ember);
 }
 
 .admin__nav-list {
@@ -75,19 +57,19 @@
   justify-content: space-between;
   gap: 8px;
   font-weight: 500;
-  color: #c9c3b8;
+  color: var(--text-secondary);
   text-decoration: none;
-  transition: var(--transition-control);
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .admin__nav-link:hover {
-  background: #1c1a18;
-  color: var(--brand-bone);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
 }
 
 .admin__nav-link[aria-current="page"] {
-  background: var(--brand-bone);
-  color: var(--brand-black);
+  background: var(--action-primary);
+  color: var(--bone-100);
 }
 
 .admin__nav-count {
@@ -106,7 +88,7 @@
 @media (max-width: 1023px) {
   .admin__aside {
     border-right: 0;
-    border-bottom: 1px solid #2e2b28;
+    border-bottom: 1px solid var(--border-default);
     gap: 20px;
     padding-bottom: 20px;
   }

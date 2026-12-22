@@ -20,6 +20,7 @@ import {
   type LeadStage,
   type LeadType,
 } from "~/features/leads/types";
+import { ThemedSpray } from "~/theme";
 import type { AdminOutletContext } from "./layout";
 import "~/features/leads/leads.css";
 
@@ -233,20 +234,12 @@ export default function Leads() {
   return (
     <div className="leads">
       <header className="leads__header">
-        <div className="leads__orb leads__orb--obsidian" aria-hidden="true" />
-        <div className="leads__orb leads__orb--ember" aria-hidden="true" />
-        <svg className="leads__grain" aria-hidden="true" width="100%" height="100%">
-          <filter id="leads-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#leads-grain)" />
-        </svg>
+        <ThemedSpray palette="dusk" preset="corner" intensity={0.6} />
 
         <div className="leads__title-row">
           <div className="leads__title-block">
-            <div className="leads__eyebrow">
-              [ Admin / Leads ]&nbsp; [ {usesSampleData ? "Sample data" : "Saved in this browser"} ]
+            <div className="pod-eyebrow">
+              Admin · {usesSampleData ? "Sample data" : "Saved in this browser"}
             </div>
             <h1 className="leads__title">Leads</h1>
           </div>
@@ -273,7 +266,7 @@ export default function Leads() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
-          <div className="segmented segmented--on-black" role="group" aria-label="Lead type">
+          <div className="segmented" role="group" aria-label="Lead type">
             {FILTERS.map((f) => (
               <button
                 key={f.value}
@@ -325,7 +318,7 @@ export default function Leads() {
                 onDrop={drop(column.stage)}
               >
                 <div className="leads__column-head">
-                  <div className="leads__stage-number">Stage {column.number}</div>
+                  <div className="pod-eyebrow">Stage {column.number}</div>
                   <div className="leads__column-title">
                     <h2 id={headingId}>{STAGE_LABELS[column.stage]}</h2>
                     <span aria-label={`${cards.length} shown`}>{cards.length}</span>
