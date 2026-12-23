@@ -1,0 +1,126 @@
+/* Admin shell: side menu and main area. Layout from docs/handoff/lead-tracker, look from ~/ds. */
+.admin {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.admin :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.admin__aside {
+  flex: 1 1 232px;
+  padding: 28px 16px;
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.admin__brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.admin__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin__nav-label {
+  padding: 0 12px;
+}
+
+.admin__nav-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 4px;
+}
+
+.admin__nav-link {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.admin__nav-link:hover {
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+.admin__nav-link[aria-current="page"] {
+  background: var(--action-primary);
+  color: var(--bone-100);
+}
+
+.admin__nav-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.admin__account {
+  margin-top: auto;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin__account-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.admin__sign-out {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/1 var(--font-sans);
+  color: var(--text-accent);
+  cursor: pointer;
+}
+
+.admin__sign-out:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin__main {
+  flex: 999 1 760px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* When the menu wraps above the board, rule it off below instead of beside. */
+@media (max-width: 1023px) {
+  .admin__aside {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-default);
+    gap: 20px;
+    padding-bottom: 20px;
+  }
+}

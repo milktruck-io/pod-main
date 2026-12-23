@@ -1,0 +1,62 @@
+.signup-page {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-7) var(--gutter);
+}
+
+.signup-page__bar,
+.signup-page__panel {
+  position: relative;
+  width: 100%;
+  max-width: 448px;
+}
+
+.signup-page__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.signup-page__bar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.signup-page__panel {
+  padding: 28px;
+  background: var(--surface-raised);
+  border: var(--border-w) solid var(--border-default);
+  border-radius: var(--radius-l);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.signup-page__heading {
+  font: var(--type-heading);
+}
+
+.signup-page__intro {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.signup-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.signup-page__alert {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-body-s);
+  color: var(--status-danger-fg);
+  background: var(--status-danger-bg);
+  border-radius: var(--radius-s);
+}
