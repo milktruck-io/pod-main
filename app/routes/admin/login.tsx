@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import TextField from "~/components/TextField";
 import { Button, Wordmark } from "~/ds";
+import { GOOGLE_ERRORS } from "~/features/admin/google.server";
 import { getAdmin, signIn } from "~/features/admin/session.server";
 import { ThemedSpray, ThemeToggle } from "~/theme";
 import type { Route } from "./+types/login";
@@ -13,7 +14,8 @@ export function meta() {
 
 export async function loader({ request }: Route.LoaderArgs) {
   if (await getAdmin(request)) throw redirect("/admin/leads");
-  return null;
+  const error = new URL(request.url).searchParams.get("google");
+  return { googleError: error ? (GOOGLE_ERRORS[error] ?? GOOGLE_ERRORS.failed) : undefined };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -32,8 +34,9 @@ export async function action({ request }: Route.ActionArgs) {
   return data({ email, errors, formError: result.message }, { status: result.status });
 }
 
-export default function AdminLogin({ actionData }: Route.ComponentProps) {
+export default function AdminLogin({ actionData, loaderData }: Route.ComponentProps) {
   const submitting = useNavigation().state === "submitting";
+  const alert = actionData ? actionData.formError : loaderData.googleError;
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -58,12 +61,22 @@ export default function AdminLogin({ actionData }: Route.ComponentProps) {
           <p className="signup-page__intro">For the POD team.</p>
         </header>
 
+        {alert && (
+          <p className="signup-page__alert" role="alert">
+            {alert}
+          </p>
+        )}
+
+        {/* A plain form: the browser has to leave for Google, which a client-side navigation can't do. */}
+        <form action="/admin/google">
+          <Button type="submit" variant="accent" fullWidth>
+            Continue with Google
+          </Button>
+        </form>
+
+        <p className="signup-page__or">or use your password</p>
+
         <Form ref={formRef} method="post" className="signup-page__form" noValidate>
-          {actionData?.formError && (
-            <p className="signup-page__alert" role="alert">
-              {actionData.formError}
-            </p>
-          )}
           <TextField
             label="Email"
             name="email"
@@ -81,7 +94,7 @@ export default function AdminLogin({ actionData }: Route.ComponentProps) {
             required
             error={actionData?.errors.password}
           />
-          <Button type="submit" variant="accent" fullWidth disabled={submitting}>
+          <Button type="submit" variant="secondary" fullWidth disabled={submitting}>
             {submitting ? "Signing in…" : "Sign in"}
           </Button>
         </Form>
