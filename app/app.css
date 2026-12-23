@@ -23,6 +23,117 @@
   color: var(--text-tertiary);
 }
 
+/* ---- Marketing site -----------------------------------------------------
+   The landing page is one document of anchored sections, so in-page links are
+   plain hash jumps rather than JS scrolling. */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Hero: the oversized wordmark sits to the right of the headline, centred on
+   the headline alone rather than on the whole column, so the copy and buttons
+   run on beneath it. Below 900px the mark moves above the headline and shrinks,
+   rather than squeezing the headline into a narrow column. */
+.pod-hero {
+  --pod-hero-mark: calc(var(--fs-display-xl) * 2.6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head mark"
+    "copy copy";
+  column-gap: var(--space-8);
+}
+.pod-hero-head {
+  grid-area: head;
+}
+.pod-hero-mark {
+  grid-area: mark;
+  align-self: center;
+}
+.pod-hero-copy {
+  grid-area: copy;
+}
+
+@media (max-width: 900px) {
+  .pod-hero {
+    --pod-hero-mark: calc(var(--fs-display-xl) * 1.4);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "mark"
+      "head"
+      "copy";
+  }
+  .pod-hero-mark {
+    margin-bottom: var(--space-5);
+  }
+}
+
+/* Footer theme toggle: a mono pill on the inverse surface. The design system's
+   ThemeToggle is the icon-only form used inside the product; here the control
+   carries its label, as the marketing design specifies. */
+.pod-theme-toggle {
+  min-height: var(--control-h-m);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border-inverse);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-inverse);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.pod-theme-toggle:hover {
+  background: var(--surface-inverse-raised);
+}
+
+/* The three philosophy pillars: a ruled row on desktop. Stacked, a left-hand
+   rule would read as a stray line, so the separator becomes a top rule. */
+.pod-pillars {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: var(--border-w-strong) solid var(--border-strong);
+}
+
+.pod-pillars > * {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: 28px;
+}
+
+.pod-pillars > * + * {
+  border-top: 1px solid var(--border-default);
+}
+
+@media (min-width: 900px) {
+  .pod-pillars {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pod-pillars > * {
+    padding: 28px var(--space-6) 0;
+  }
+
+  .pod-pillars > * + * {
+    border-top: 0;
+    border-left: 1px solid var(--border-default);
+  }
+
+  .pod-pillars > *:first-child {
+    padding-left: 0;
+  }
+
+  .pod-pillars > *:last-child {
+    padding-right: 0;
+  }
+}
+
 /* ---- Marketplace layout -------------------------------------------------
    Wide: filters sit in their own column beside the results.
    Narrow (<= 900px): the column would squeeze the card grid down to a single
@@ -219,6 +330,10 @@
 .pod-scroll::-webkit-scrollbar-track { background: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
