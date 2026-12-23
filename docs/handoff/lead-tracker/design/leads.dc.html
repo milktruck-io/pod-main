@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>POD Admin: Leads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#0B0A09}
+a{color:#FF5A1F}a:hover{color:#F2EEE6}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #FF5A1F;outline-offset:2px}
+.bone :focus-visible{outline-color:#0B0A09}
+.nav{background:transparent;color:#C9C3B8}
+.nav:hover{background:#1C1A18;color:#F2EEE6}
+.nav[aria-current="page"]{background:#F2EEE6;color:#0B0A09}
+.seg{background:transparent;color:#F2EEE6}
+.seg[aria-pressed="true"]{background:#F2EEE6;color:#0B0A09}
+.card{cursor:grab}.card:active{cursor:grabbing}
+.name:hover{text-decoration:underline;text-underline-offset:3px}
+.field{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;background:#0B0A09;border:1px solid #5F6B6D;border-radius:0;color:#F2EEE6;font:400 14px/1.45 Inter,Arial,sans-serif}
+::placeholder{color:#A39E95;opacity:1}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #0B0A09; color: #F2EEE6; font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.45">
+
+<aside style="flex: 1 1 232px; box-sizing: border-box; padding: 28px 16px; border-right: 1px solid #2E2B28; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; align-items: baseline; gap: 10px; padding: 0 12px">
+<span style="font-family: Archivo, 'Arial Black', sans-serif; font-weight: 900; font-stretch: 125%; font-size: 22px; line-height: 1">POD</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase">Collective</span>
+</div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 10px">
+<div style="padding: 0 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #FF5A1F">Admin</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 4px">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+<button class="nav" type="button" aria-current="{{ n.current }}" onClick="{{ n.go }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500; text-align: left"><span>{{ n.label }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">{{ n.count }}</span></button>
+</sc-for>
+</div>
+</nav>
+</aside>
+
+<main style="flex: 999 1 760px; min-width: 0; display: flex; flex-direction: column">
+
+<sc-if value="{{ onLeads }}" hint-placeholder-val="{{ true }}">
+<header style="position: relative; overflow: hidden; padding: 32px 32px 28px; display: flex; flex-direction: column; gap: 28px">
+<div aria-hidden="true" style="position: absolute; right: 60px; top: -230px; width: 560px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, #FF5A1F 0%, rgba(255,90,31,0.72) 38%, rgba(255,90,31,0) 100%)"></div>
+<div aria-hidden="true" style="position: absolute; right: 480px; top: -200px; width: 620px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, rgba(47,84,94,0.95) 0%, rgba(47,84,94,0.5) 48%, rgba(47,84,94,0) 100%)"></div>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: overlay"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#grain)"></rect></svg>
+<div style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase">[ Admin / Leads ] &nbsp;[ Sample data ]</div>
+<h1 style="margin: 0; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-weight: 400; font-size: 72px; line-height: 0.95; letter-spacing: -0.04em; text-transform: uppercase">Leads</h1>
+</div>
+<button type="button" onClick="{{ openNew }}" style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: #F2EEE6; color: #0B0A09; font-weight: 600">Add lead</button>
+</div>
+<div style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<label style="flex: 1 1 260px; max-width: 420px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search leads</span>
+<input type="search" value="{{ query }}" onChange="{{ setQuery }}" placeholder="Search show, brand or person" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 18px; border: 1px solid #6B665F; border-radius: 22px; background: #0B0A09; color: #F2EEE6"></label>
+<div role="group" aria-label="Lead type" style="display: flex; border: 1px solid #6B665F; border-radius: 23px; background: #0B0A09">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+<button class="seg" type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; font-weight: 500">{{ f.label }}</button>
+</sc-for>
+</div>
+</div>
+</header>
+
+<div style="flex: 1 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); border-top: 1px solid #8D887F">
+
+<section aria-labelledby="c1" onDragOver="{{ allow }}" onDrop="{{ dropOutreach }}" style="min-width: 0; padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 20px; background: #0B0A09">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #FF5A1F">Stage 01</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 28px; line-height: 1; letter-spacing: -0.03em; text-transform: uppercase"><h2 id="c1" style="margin: 0; font: inherit">Outreach</h2><span>{{ outreachCount }}</span></div>
+<p style="margin: 0; color: #C9C3B8">People we want to reach.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ outreach }}" as="l" hint-placeholder-count="5">
+<article class="card" draggable="true" onDragStart="{{ l.drag }}" style="padding: 14px 16px 4px; background: #171513; border: 1px solid #35312D; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #B5AFA5"><span>{{ l.type }}</span><span>{{ l.when }}</span></div>
+<button class="name" type="button" onClick="{{ l.open }}" style="align-self: flex-start; padding: 2px 0; border: 0; background: none; font-weight: 600; font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; text-align: left">{{ l.name }}</button>
+<div style="color: #C9C3B8">{{ l.contact }}</div>
+<div>{{ l.next }}</div>
+<div style="margin-top: 6px; border-top: 1px solid #35312D; display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #B5AFA5">{{ l.owner }}</span><button type="button" onClick="{{ l.advance }}" aria-label="{{ l.advanceLabel }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #FF5A1F; font-weight: 600">Mark signed up</button></div>
+</article>
+</sc-for>
+<sc-if value="{{ outreachEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px 16px; border: 1px dashed #6B665F; color: #C9C3B8">No leads here. Add one or drag a card in.</p></sc-if>
+</div>
+</section>
+
+<section aria-labelledby="c2" onDragOver="{{ allow }}" onDrop="{{ dropSigned }}" style="min-width: 0; padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 20px; background: #0F1C1F">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #FF5A1F">Stage 02</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 28px; line-height: 1; letter-spacing: -0.03em; text-transform: uppercase"><h2 id="c2" style="margin: 0; font: inherit">Signed up</h2><span>{{ signedCount }}</span></div>
+<p style="margin: 0; color: #C3CBCA">Signed up, not closed yet.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ signed }}" as="l" hint-placeholder-count="4">
+<article class="card" draggable="true" onDragStart="{{ l.drag }}" style="padding: 14px 16px 4px; background: #182B2F; border: 1px solid #34494E; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #B4C0C0"><span>{{ l.type }}</span><span>{{ l.when }}</span></div>
+<button class="name" type="button" onClick="{{ l.open }}" style="align-self: flex-start; padding: 2px 0; border: 0; background: none; font-weight: 600; font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; text-align: left">{{ l.name }}</button>
+<div style="color: #C3CBCA">{{ l.contact }}</div>
+<div>{{ l.next }}</div>
+<div style="margin-top: 6px; border-top: 1px solid #34494E; display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #B4C0C0">{{ l.owner }}</span><button type="button" onClick="{{ l.advance }}" aria-label="{{ l.advanceLabel }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #FF7A48; font-weight: 600">Mark closed</button></div>
+</article>
+</sc-for>
+<sc-if value="{{ signedEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px 16px; border: 1px dashed #6F8286; color: #C3CBCA">No leads here. Drag a card in once they sign up.</p></sc-if>
+</div>
+</section>
+
+<section class="bone" aria-labelledby="c3" onDragOver="{{ allow }}" onDrop="{{ dropClosed }}" style="min-width: 0; padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 20px; background: #F2EEE6; color: #0B0A09">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #AD380B">Stage 03</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 28px; line-height: 1; letter-spacing: -0.03em; text-transform: uppercase"><h2 id="c3" style="margin: 0; font: inherit">Closed</h2><span>{{ closedCount }}</span></div>
+<p style="margin: 0; color: #4F4A44">Closed clients. Part of the team.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ closed }}" as="l" hint-placeholder-count="3">
+<article class="card" draggable="true" onDragStart="{{ l.drag }}" style="padding: 14px 16px 4px; background: #FBF9F5; border: 1px solid #CFC8BB; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5C564E"><span>{{ l.type }}</span><span>{{ l.when }}</span></div>
+<button class="name" type="button" onClick="{{ l.open }}" style="align-self: flex-start; padding: 2px 0; border: 0; background: none; font-weight: 600; font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; text-align: left">{{ l.name }}</button>
+<div style="color: #4F4A44">{{ l.contact }}</div>
+<div>{{ l.next }}</div>
+<div style="margin-top: 6px; min-height: 44px; border-top: 1px solid #CFC8BB; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px"><span style="color: #5C564E">{{ l.owner }}</span><span style="color: #AD380B; font-weight: 500">On the team</span></div>
+</article>
+</sc-for>
+<sc-if value="{{ closedEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px 16px; border: 1px dashed #8D887F; color: #4F4A44">No closed clients here yet.</p></sc-if>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ offLeads }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #FF5A1F">[ Not designed yet ]</div>
+<h1 style="margin: 0; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-weight: 400; font-size: 56px; line-height: 1; letter-spacing: -0.04em; text-transform: uppercase">{{ section }}</h1>
+<button type="button" onClick="{{ goLeads }}" style="min-height: 48px; padding: 0 24px; border: 1px solid #8D887F; border-radius: 24px; background: none; font-weight: 600">Back to leads</button>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ close }}" aria-hidden="true" style="position: fixed; inset: 0; background: rgba(11,10,9,0.72)"></div>
+<form role="dialog" aria-modal="true" aria-labelledby="dt" onSubmit="{{ save }}" onKeyDown="{{ formKey }}" style="position: fixed; top: 0; right: 0; bottom: 0; box-sizing: border-box; width: min(440px, 100%); overflow-y: auto; padding: 28px; background: #0F1C1F; border-left: 1px solid #5F6B6D; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 id="dt" style="margin: 0; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: -0.03em; text-transform: uppercase">{{ drawerTitle }}</h2>
+<button type="button" onClick="{{ close }}" style="min-height: 44px; padding: 0 16px; border: 1px solid #6F8286; border-radius: 22px; background: none; font-weight: 500">Close</button>
+</div>
+<div role="group" aria-label="Stage" style="display: flex; border: 1px solid #6F8286; border-radius: 23px">
+<sc-for list="{{ stageOptions }}" as="s" hint-placeholder-count="3"><button class="seg" type="button" aria-pressed="{{ s.on }}" onClick="{{ s.pick }}" style="flex: 1 1 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: 22px; font-weight: 500">{{ s.label }}</button></sc-for>
+</div>
+<div role="group" aria-label="Lead type" style="display: flex; border: 1px solid #6F8286; border-radius: 23px">
+<sc-for list="{{ typeOptions }}" as="s" hint-placeholder-count="2"><button class="seg" type="button" aria-pressed="{{ s.on }}" onClick="{{ s.pick }}" style="flex: 1 1 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: 22px; font-weight: 500">{{ s.label }}</button></sc-for>
+</div>
+<sc-for list="{{ fields }}" as="f" hint-placeholder-count="5">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">{{ f.label }}<input class="field" type="{{ f.kind }}" value="{{ f.value }}" onChange="{{ f.set }}"></label>
+</sc-for>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">Notes<textarea class="field" rows="4" value="{{ notes }}" onChange="{{ setNotes }}"></textarea></label>
+<div role="alert" style="color: #FF7A48; font-weight: 500">{{ error }}</div>
+<div style="display: flex; gap: 10px">
+<button type="submit" style="min-height: 48px; padding: 0 26px; border: 0; border-radius: 24px; background: #F2EEE6; color: #0B0A09; font-weight: 600">Save lead</button>
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ remove }}" style="min-height: 48px; padding: 0 20px; border: 1px solid #6F8286; border-radius: 24px; background: none; font-weight: 600">Remove lead</button></sc-if>
+</div>
+</form>
+</sc-if>
+
+<div role="status">
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 32px); padding: 4px 8px 4px 20px; border: 1px solid #0B0A09; border-radius: 28px; background: #FF5A1F; color: #0B0A09; display: flex; align-items: center; gap: 12px; font-weight: 600"><span>{{ toast }}</span><button type="button" onClick="{{ undo }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #0B0A09; color: #F2EEE6; font-weight: 600">Undo</button></div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+const STAGES = { outreach: 'Outreach', signed: 'Signed up', closed: 'Closed' };
+const SAMPLE = [
+  ['outreach', 'Creator', 'Slow Burn History', 'Nadia Okafor', 'Send intro email', 'Dana', 'Added Dec 18'],
+  ['outreach', 'Creator', 'Garage Theory', 'Will Prentiss', 'Follow up on first email', 'Marcus', 'Added Dec 16'],
+  ['outreach', 'Advertiser', 'Fernway Coffee', 'Joan Teller', 'Find the right contact', 'Dana', 'Added Dec 15'],
+  ['outreach', 'Creator', 'The Long Table', 'Priya Raman', 'Message on Instagram', 'Marcus', 'Added Dec 12'],
+  ['outreach', 'Advertiser', 'Holt Bicycles', 'Sam Ibarra', 'Send network overview', 'Dana', 'Added Dec 10'],
+  ['signed', 'Creator', 'Night Shift Radio', 'Theo Lindqvist', 'Review application', 'Dana', 'Signed up Dec 17'],
+  ['signed', 'Creator', 'Unpaved', 'Carmen Ruiz', 'Book onboarding call', 'Marcus', 'Signed up Dec 14'],
+  ['signed', 'Advertiser', 'Marrow Kitchen', 'Alex Dunn', 'Send campaign proposal', 'Marcus', 'Signed up Dec 11'],
+  ['signed', 'Creator', 'Second Draft', 'Imani Cole', 'Waiting on signed terms', 'Dana', 'Signed up Dec 9'],
+  ['closed', 'Creator', 'Deep Field', 'Jonas Beck', 'First ad read in January', 'Marcus', 'Closed Dec 13'],
+  ['closed', 'Advertiser', 'Northbound Supply', 'Renee Walsh', 'Campaign kickoff call', 'Dana', 'Closed Dec 8'],
+  ['closed', 'Creator', 'Small Hours', 'Leah Moreno', 'Set up POD Wallet', 'Dana', 'Closed Dec 3']
+].map((r, i) => ({ id: i + 1, stage: r[0], type: r[1], name: r[2], contact: r[3], next: r[4], owner: r[5], when: r[6], email: r[3].split(' ')[0].toLowerCase() + '@example.com', notes: '' }));
+
+class Component extends DCLogic {
+  state = { leads: SAMPLE, page: 'Leads', query: '', filter: 'All', draft: null, error: '', toast: '', prev: null };
+  dragId = null;
+
+  move(id, stage) {
+    const lead = this.state.leads.find((l) => l.id === id);
+    if (!lead || lead.stage === stage) return;
+    const moved = { ...lead, stage, when: 'Moved today' };
+    this.setState({ prev: this.state.leads, leads: [moved, ...this.state.leads.filter((l) => l.id !== id)], toast: lead.name + ' moved to ' + STAGES[stage] });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const d = s.draft;
+    const edit = (key) => (e) => this.setState({ draft: { ...this.state.draft, [key]: e.target.value }, error: '' });
+    const q = s.query.trim().toLowerCase();
+    const shown = s.leads.filter((l) => (s.filter === 'All' || l.type === s.filter) && (!q || (l.name + ' ' + l.contact + ' ' + l.owner).toLowerCase().includes(q)));
+    const col = (stage, nextStage) => shown.filter((l) => l.stage === stage).map((l) => ({
+      ...l,
+      owner: l.owner || 'Unassigned',
+      drag: (e) => { this.dragId = l.id; e.dataTransfer.setData('text/plain', String(l.id)); e.dataTransfer.effectAllowed = 'move'; },
+      open: () => this.setState({ draft: { ...l }, error: '' }),
+      advance: () => this.move(l.id, nextStage),
+      advanceLabel: 'Mark ' + (STAGES[nextStage] || '').toLowerCase() + ': ' + l.name
+    }));
+    const drop = (stage) => (e) => { e.preventDefault(); if (this.dragId !== null) this.move(this.dragId, stage); this.dragId = null; };
+    const outreach = col('outreach', 'signed');
+    const signed = col('signed', 'closed');
+    const closed = col('closed', '');
+    const close = () => this.setState({ draft: null, error: '' });
+
+    return {
+      nav: ['Overview', 'Leads', 'Creators', 'Campaigns', 'Verification', 'Payouts'].map((label) => ({
+        label, count: label === 'Leads' ? String(s.leads.length) : '', current: s.page === label ? 'page' : undefined,
+        go: () => this.setState({ page: label, toast: '' })
+      })),
+      onLeads: s.page === 'Leads', offLeads: s.page !== 'Leads', section: s.page,
+      goLeads: () => this.setState({ page: 'Leads' }),
+      query: s.query, setQuery: (e) => this.setState({ query: e.target.value }),
+      filters: [['All', 'All'], ['Creator', 'Creators'], ['Advertiser', 'Advertisers']].map(([v, label]) => ({ label, on: s.filter === v ? 'true' : 'false', pick: () => this.setState({ filter: v }) })),
+      outreach, signed, closed,
+      outreachCount: String(outreach.length), signedCount: String(signed.length), closedCount: String(closed.length),
+      outreachEmpty: !outreach.length, signedEmpty: !signed.length, closedEmpty: !closed.length,
+      allow: (e) => e.preventDefault(),
+      dropOutreach: drop('outreach'), dropSigned: drop('signed'), dropClosed: drop('closed'),
+      openNew: () => this.setState({ error: '', draft: { id: null, stage: 'outreach', type: 'Creator', name: '', contact: '', email: '', owner: '', next: '', notes: '' } }),
+      drawer: !!d, editing: !!(d && d.id), drawerTitle: d && d.id ? 'Edit lead' : 'Add lead',
+      stageOptions: d ? Object.keys(STAGES).map((k) => ({ label: STAGES[k], on: d.stage === k ? 'true' : 'false', pick: () => this.setState({ draft: { ...d, stage: k } }) })) : [],
+      typeOptions: d ? ['Creator', 'Advertiser'].map((k) => ({ label: k, on: d.type === k ? 'true' : 'false', pick: () => this.setState({ draft: { ...d, type: k } }) })) : [],
+      fields: d ? [['name', 'Show or brand', 'text'], ['contact', 'Contact person', 'text'], ['email', 'Email', 'email'], ['owner', 'Owner', 'text'], ['next', 'Next step', 'text']].map(([key, label, kind]) => ({ label, kind, value: d[key], set: edit(key) })) : [],
+      notes: d ? d.notes : '', setNotes: edit('notes'), error: s.error, close,
+      formKey: (e) => { if (e.key === 'Escape') close(); },
+      save: (e) => {
+        e.preventDefault();
+        if (!d.name.trim()) { this.setState({ error: 'Add the show or brand name to save this lead.' }); return; }
+        const old = s.leads.find((l) => l.id === d.id);
+        const lead = { ...d, name: d.name.trim(), id: d.id || Date.now(), when: !old ? 'Added today' : old.stage !== d.stage ? 'Moved today' : old.when };
+        const leads = old && old.stage === d.stage ? s.leads.map((l) => l.id === lead.id ? lead : l) : [lead, ...s.leads.filter((l) => l.id !== lead.id)];
+        this.setState({ prev: s.leads, leads, draft: null, error: '', toast: lead.name + (old ? ' saved' : ' added to ' + STAGES[lead.stage]) });
+      },
+      remove: () => this.setState({ prev: s.leads, leads: s.leads.filter((l) => l.id !== d.id), draft: null, toast: d.name + ' removed' }),
+      toast: s.toast,
+      undo: () => this.setState({ leads: s.prev || s.leads, prev: null, toast: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>
