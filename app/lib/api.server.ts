@@ -1,0 +1,87 @@
+/* POD API client for the marketing site.
+
+   Unlike pod-advertiser and pod-creator, which call the API from the browser,
+   this site submits from its own server (the route action). Two reasons: the
+   API's CORS allowlist only carries the Vite dev origins, so a deployed
+   pod-main could not reach it from the browser at all; and the application form
+   is the only write this site makes, so there is nothing to gain from shipping
+   an API address and a fetch layer to every visitor. */
+
+import type { ApplicationResult, CreatorApplication, FieldErrors } from "./application";
+
+const API_BASE: string = process.env.POD_API_URL ?? "http://localhost:3000";
+
+/* Rails answers an invalid record with `full_messages` — "Email must be a full
+   email address". Each one starts with the attribute's human name, which is how
+   a message finds its way back to the field that produced it. */
+const FIELD_BY_LABEL: Array<[string, keyof CreatorApplication]> = [
+  ["Name", "name"],
+  ["Email", "email"],
+  ["Channel name", "channel_name"],
+  ["Platform", "platform"],
+  ["Audience size", "audience_size"],
+  ["Genre", "genre"],
+  ["Pitch", "pitch"],
+];
+
+function sortMessages(messages: string[]): { errors: FieldErrors; rest: string[] } {
+  const errors: FieldErrors = {};
+  const rest: string[] = [];
+
+  for (const message of messages) {
+    const match = FIELD_BY_LABEL.find(([label]) => message.startsWith(label + " "));
+    if (!match) {
+      rest.push(message);
+      continue;
+    }
+    const [label, field] = match;
+    // The field already carries its own label, so show only what is wrong with
+    // it: "Email must be a full email address" → "Must be a full email address".
+    if (!errors[field]) {
+      const detail = message.slice(label.length + 1);
+      errors[field] = detail.charAt(0).toUpperCase() + detail.slice(1);
+    }
+  }
+
+  return { errors, rest };
+}
+
+/** Creates the creator record behind a completed application. */
+export async function submitApplication(values: CreatorApplication): Promise<ApplicationResult> {
+  let response: Response;
+  try {
+    response = await fetch(API_BASE + "/api/v1/creators", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ creator: values }),
+    });
+  } catch {
+    return {
+      ok: false,
+      errors: {},
+      message: "We couldn't reach POD just now. Try again in a moment.",
+      values,
+    };
+  }
+
+  if (response.ok) return { ok: true, email: values.email };
+
+  let messages: string[] = [];
+  try {
+    const body = await response.json();
+    if (Array.isArray(body?.messages)) messages = body.messages;
+    else if (typeof body?.message === "string") messages = [body.message];
+  } catch {
+    /* non-JSON error body — fall through to the generic line below */
+  }
+
+  const { errors, rest } = sortMessages(messages);
+  const unplaced = rest.join(" ");
+  const message =
+    unplaced ||
+    (Object.keys(errors).length
+      ? undefined
+      : "Something went wrong sending your application. Try again in a moment.");
+
+  return { ok: false, errors, message, values };
+}
