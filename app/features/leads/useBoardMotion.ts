@@ -191,6 +191,10 @@ export function useCardDrag(
         cancelRef.current = null;
         if (!lifted.current) return;
         lifted.current = false;
+        // Letting go also counts as a click, which would open the lead.
+        const ignoreClick = (click: MouseEvent) => click.stopPropagation();
+        window.addEventListener("click", ignoreClick, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener("click", ignoreClick, true));
         remember();
         card.style.transform = "";
         setHeld(null);

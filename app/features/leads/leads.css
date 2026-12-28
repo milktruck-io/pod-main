@@ -88,35 +88,17 @@
   color: var(--text-inverse);
 }
 
-.leads__title-row,
-.leads__tools {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.leads__title-row {
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
 .leads__title {
+  position: relative;
   font: var(--type-display);
   font-size: clamp(64px, 9vw, 120px);
   line-height: 0.8;
 }
 
-.leads__add {
-  background: var(--text-inverse);
-  color: var(--text-on-accent);
-}
-
-.leads__add:hover {
-  background: var(--sunset-300);
-}
-
 .leads__tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -225,17 +207,35 @@
 
 .leads__empty {
   margin: 0;
-  padding: 24px 16px;
-  border: 1px dashed var(--stone-400);
-  border-radius: var(--radius-m);
+  padding: 8px 6px 14px;
   color: var(--text-secondary);
+}
+
+/* Under the last card, like Linear's. */
+.leads__add {
+  width: 100%;
+  min-height: 48px;
+  margin-top: -10px; /* The same gap as between cards. */
+  border: 1.5px dashed var(--stone-400);
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.leads__add:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 /* ---------- card ---------- */
 /* The slot holds a card's place while the card is carried or gliding. */
 .lead-slot {
   border-radius: 18px;
-  cursor: grab;
+  cursor: pointer;
   user-select: none;
   -webkit-touch-callout: none;
 }
@@ -288,21 +288,45 @@
   gap: 8px;
 }
 
+.lead-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .lead-card__name {
-  align-self: flex-start;
+  min-width: 0;
   padding: 2px 0;
-  border: 0;
-  background: none;
+  overflow-wrap: anywhere;
   font: 600 17px/1.3 var(--font-sans);
   letter-spacing: -0.01em;
-  text-align: left;
+}
+
+.lead-card__edit {
+  position: relative;
+  flex: none;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--stone-400);
+  border-radius: var(--radius-pill);
+  background: none;
+  font: 500 13px/1 var(--font-sans);
   color: inherit;
   cursor: pointer;
 }
 
-.lead-card__name:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* A full-size touch target around the small button. */
+.lead-card__edit::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.lead-card__edit:hover {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--bone-100);
 }
 
 .lead-card__niche,
@@ -468,7 +492,7 @@ textarea.lead-form__input {
 .leads__toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  top: 24px;
   z-index: 10;
   transform: translateX(-50%);
   width: max-content;
