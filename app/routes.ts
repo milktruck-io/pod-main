@@ -7,6 +7,7 @@ export default [
   route("admin/google", "routes/admin/google.ts"),
   route("admin/google/callback", "routes/admin/google-callback.ts"),
   route("admin/logout", "routes/admin/logout.ts"),
+  route("admin/profile", "routes/admin/profile.ts"),
   route("admin/api/leads/*", "routes/admin/leads-api.ts"),
   route("admin", "routes/admin/layout.tsx", [
     index("routes/admin/index.tsx"),

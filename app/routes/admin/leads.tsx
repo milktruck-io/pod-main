@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router";
+import Segmented from "~/components/Segmented";
+import { Spray } from "~/ds";
 import LeadCard from "~/features/leads/LeadCard";
 import LeadPanel from "~/features/leads/LeadPanel";
 import {
@@ -21,7 +23,7 @@ import {
   type LeadStage,
   type LeadType,
 } from "~/features/leads/types";
-import { ThemedSpray } from "~/theme";
+import { useCardDrag, useGlide } from "~/features/leads/useBoardMotion";
 import type { AdminOutletContext } from "./layout";
 import "~/features/leads/leads.css";
 
@@ -65,6 +67,13 @@ const FILTERS: { value: LeadType | "all"; label: string }[] = [
   { value: "advertiser", label: "Advertisers" },
 ];
 
+// Orange flooding in from the right, clear of the title and search on the left.
+const BANNER_SPRAY = [
+  { x: "100%", y: "10%", r: 640, c: 0 },
+  { x: "78%", y: "120%", r: 460, c: 0 },
+  { x: "104%", y: "80%", r: 300, c: 1 },
+];
+
 type Toast = { message: string; tone: "info" | "error"; undo?: () => void };
 /** Where focus goes after the board changes: a lead's name, or Add lead. */
 type FocusTarget = { leadId: string } | "add" | null;
@@ -79,11 +88,13 @@ export default function Leads() {
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<LeadType | "all">("all");
-  const [panel, setPanel] = useState<{ lead: Lead | null } | null>(null);
+  const [panel, setPanel] = useState<{ lead: Lead | null; closing?: boolean } | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);
-  const draggedId = useRef<string | null>(null);
-  const panelOpener = useRef<FocusTarget>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const rememberPlaces = useGlide(boardRef);
+  /** Where focus goes once the open panel has closed. */
+  const panelFocus = useRef<FocusTarget>(null);
   const pendingFocus = useRef<FocusTarget>(null);
 
   useEffect(() => {
@@ -136,12 +147,18 @@ export default function Leads() {
 
   const filtering = query.trim() !== "" || filter !== "all";
 
+  /** Change the leads, with cards gliding to their new places. */
+  const rearrange = (change: (current: Lead[]) => Lead[]) => {
+    rememberPlaces();
+    setLeads(change);
+  };
+
   /** Undo a saved change; afterwards focus goes to `focus`, since the Undo button disappears. */
   const undoWith = (restore: () => Promise<Lead>, focus: FocusTarget) => async () => {
     try {
       const restored = await restore();
       pendingFocus.current = focus;
-      setLeads((current) => placeLead(current, restored));
+      rearrange((current) => placeLead(current, restored));
       setToast({ tone: "info", message: "Change undone." });
     } catch (error) {
       setToast({
@@ -157,7 +174,7 @@ export default function Leads() {
     try {
       await removeLead(id);
       pendingFocus.current = "add";
-      setLeads((current) => current.filter((l) => l.id !== id));
+      rearrange((current) => current.filter((l) => l.id !== id));
       setToast({ tone: "info", message: "Change undone." });
     } catch (error) {
       setToast({
@@ -170,10 +187,11 @@ export default function Leads() {
 
   async function move(lead: Lead, stage: LeadStage, focusAfter = false) {
     if (lead.stage === stage) return;
-    setLeads((current) => placeLead(current, movedLead(lead, stage)));
+    rearrange((current) => placeLead(current, movedLead(lead, stage)));
     if (focusAfter) pendingFocus.current = { leadId: lead.id };
     try {
       const saved = await changeLeadStage(lead.id, stage);
+      // It is already in place, so this only fills in the saved dates.
       setLeads((current) => placeLead(current, saved));
       setToast({
         tone: "info",
@@ -181,7 +199,7 @@ export default function Leads() {
         undo: undoWith(() => revertLead(lead, saved), { leadId: lead.id }),
       });
     } catch (error) {
-      setLeads((current) => placeLead(current, lead));
+      rearrange((current) => placeLead(current, lead));
       setToast({
         tone: "error",
         message: `Couldn't move ${lead.name}, so it's back in ${STAGE_LABELS[lead.stage]}. ${reason(error)}`,
@@ -190,12 +208,15 @@ export default function Leads() {
   }
 
   function openPanel(lead: Lead | null) {
-    panelOpener.current = lead ? { leadId: lead.id } : "add";
+    panelFocus.current = lead ? { leadId: lead.id } : "add";
     setPanel({ lead });
   }
 
-  function closePanel(focus: FocusTarget = panelOpener.current) {
-    pendingFocus.current = focus;
+  // The panel slides away first; onPanelClosed then removes it.
+  const closePanel = () => setPanel((current) => current && { ...current, closing: true });
+
+  function onPanelClosed() {
+    pendingFocus.current = panelFocus.current;
     setPanel(null);
   }
 
@@ -204,7 +225,7 @@ export default function Leads() {
     try {
       if (editing) {
         const lead = await updateLead(editing, input);
-        setLeads((current) => placeLead(current, lead));
+        rearrange((current) => placeLead(current, lead));
         setToast({
           tone: "info",
           message: `${lead.name} saved.`,
@@ -212,7 +233,7 @@ export default function Leads() {
         });
       } else {
         const lead = await createLead(input);
-        setLeads((current) => placeLead(current, lead));
+        rearrange((current) => placeLead(current, lead));
         setToast({
           tone: "info",
           message: `${lead.name} added to ${STAGE_LABELS[lead.stage]}.`,
@@ -231,46 +252,39 @@ export default function Leads() {
     if (!lead) return null;
     try {
       await removeLead(lead.id);
-      setLeads((current) => current.filter((l) => l.id !== lead.id));
+      rearrange((current) => current.filter((l) => l.id !== lead.id));
       setToast({
         tone: "info",
         message: `${lead.name} removed.`,
         undo: undoWith(() => restoreLead(lead.id), { leadId: lead.id }),
       });
-      closePanel("add");
+      panelFocus.current = "add";
+      closePanel();
       return null;
     } catch (error) {
       return `Couldn't remove this lead. ${reason(error)}`;
     }
   }
 
-  const startDrag = (lead: Lead, event: DragEvent) => {
-    draggedId.current = lead.id;
-    event.dataTransfer.setData("text/plain", lead.id);
-    event.dataTransfer.effectAllowed = "move";
-  };
-
-  const drop = (stage: LeadStage) => (event: DragEvent) => {
-    event.preventDefault();
-    const lead = leads.find((l) => l.id === draggedId.current);
-    draggedId.current = null;
-    if (lead) move(lead, stage);
-  };
+  const { held, press } = useCardDrag(boardRef, rememberPlaces, (lead, stage) => move(lead, stage));
 
   return (
-    <div className="leads">
+    <div className="leads" data-dragging={held ? "" : undefined}>
       <header className="leads__header">
-        <ThemedSpray palette="dusk" preset="corner" intensity={0.6} />
+        <Spray
+          palette="ember"
+          blobs={BANNER_SPRAY}
+          blend="screen"
+          grain={false}
+          style={{ maskImage: "var(--banner-mask, none)" }}
+        />
 
         <div className="leads__title-row">
-          <div className="leads__title-block">
-            <div className="pod-eyebrow">Admin</div>
-            <h1 className="leads__title">Leads</h1>
-          </div>
+          <h1 className="leads__title">Leads</h1>
           <button
             ref={addButtonRef}
             type="button"
-            className="pill pill--solid pill--large"
+            className="pill pill--large leads__add"
             aria-haspopup="dialog"
             disabled={status !== "ready"}
             onClick={() => openPanel(null)}
@@ -290,19 +304,15 @@ export default function Leads() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
-          <div className="segmented" role="group" aria-label="Lead type">
-            {FILTERS.map((f) => (
-              <button
-                key={f.value}
-                type="button"
-                className="segmented__option segmented__option--compact"
-                aria-pressed={filter === f.value}
-                onClick={() => setFilter(f.value)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Lead type"
+            options={FILTERS}
+            value={filter}
+            onChange={(value) => {
+              rememberPlaces();
+              setFilter(value);
+            }}
+          />
         </div>
       </header>
 
@@ -329,17 +339,18 @@ export default function Leads() {
       )}
 
       {status === "ready" && (
-        <div className="leads__board">
+        <div ref={boardRef} className="leads__board">
           {COLUMNS.map((column) => {
             const cards = visible.filter((lead) => lead.stage === column.stage);
+            const landing = held?.over === column.stage && held.from !== column.stage;
             const headingId = `leads-col-${column.stage}`;
             return (
               <section
                 key={column.stage}
                 className={`leads__column leads__column--${column.stage}`}
                 aria-labelledby={headingId}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={drop(column.stage)}
+                data-stage={column.stage}
+                data-landing={landing || undefined}
               >
                 <div className="leads__column-head">
                   <div className="pod-eyebrow">Stage {column.number}</div>
@@ -350,6 +361,7 @@ export default function Leads() {
                   <p className="leads__column-intro">{column.intro}</p>
                 </div>
                 <div className="leads__cards">
+                  {landing && <div className="leads__landing" style={{ height: held.height }} />}
                   {cards.map((lead) => (
                     <LeadCard
                       key={lead.id}
@@ -357,10 +369,11 @@ export default function Leads() {
                       nextStage={column.next}
                       onOpen={openPanel}
                       onMove={(l, stage) => move(l, stage, true)}
-                      onDragStart={startDrag}
+                      held={held?.id === lead.id}
+                      onPress={press}
                     />
                   ))}
-                  {cards.length === 0 && (
+                  {cards.length === 0 && !landing && (
                     <p className="leads__empty">{filtering ? "No matching leads." : column.empty}</p>
                   )}
                 </div>
@@ -373,9 +386,11 @@ export default function Leads() {
       {panel && (
         <LeadPanel
           lead={panel.lead}
+          closing={Boolean(panel.closing)}
           onSave={save}
           onRemove={remove}
-          onClose={() => closePanel()}
+          onClose={closePanel}
+          onClosed={onPanelClosed}
         />
       )}
 
