@@ -53,6 +53,12 @@
   gap: 20px;
 }
 
+.signup-page__or {
+  text-align: center;
+  font-size: var(--fs-body-s);
+  color: var(--text-secondary);
+}
+
 .signup-page__alert {
   padding: var(--space-3) var(--space-4);
   font-size: var(--fs-body-s);
