@@ -42,12 +42,17 @@ export async function requireAdmin(request: Request): Promise<AdminUser> {
   return admin;
 }
 
+type SignInFailure = { status: number; message: string };
+
 /** Sign in. Resolves to a redirect to the admin area, or the message to show. */
-export async function signIn(email: string, password: string): Promise<Response | { status: number; message: string }> {
-  const response = await adminApi("session", {
-    method: "POST",
-    body: JSON.stringify({ session: { email, password } }),
-  });
+export async function signIn(email: string, password: string): Promise<Response | SignInFailure> {
+  return startSession(
+    await adminApi("session", { method: "POST", body: JSON.stringify({ session: { email, password } }) }),
+  );
+}
+
+/** Turns pod-api's answer to a sign-in into a redirect that carries the token cookie. */
+export async function startSession(response: Response): Promise<Response | SignInFailure> {
   const body = (await response.json().catch(() => null)) as {
     token?: string;
     expires_at?: string;
