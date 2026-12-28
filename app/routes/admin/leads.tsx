@@ -42,7 +42,7 @@ const COLUMNS: {
     stage: "outreach",
     number: "01",
     intro: "People we want to reach.",
-    empty: "No leads here. Add one or drag a card in.",
+    empty: "No leads here yet.",
     next: "signed_up",
   },
   {
@@ -75,8 +75,8 @@ const BANNER_SPRAY = [
 ];
 
 type Toast = { message: string; tone: "info" | "error"; undo?: () => void };
-/** Where focus goes after the board changes: a lead's name, or Add lead. */
-type FocusTarget = { leadId: string } | "add" | null;
+/** Where focus goes after the board changes: a lead's Edit button, or a column's add button. */
+type FocusTarget = { leadId: string } | { addTo: LeadStage } | null;
 
 const reason = (error: unknown) =>
   error instanceof LeadError ? error.message : "Something went wrong. Try again.";
@@ -88,9 +88,8 @@ export default function Leads() {
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<LeadType | "all">("all");
-  const [panel, setPanel] = useState<{ lead: Lead | null; closing?: boolean } | null>(null);
+  const [panel, setPanel] = useState<{ lead: Lead | null; stage: LeadStage; closing?: boolean } | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const rememberPlaces = useGlide(boardRef);
   /** Where focus goes once the open panel has closed. */
@@ -128,12 +127,14 @@ export default function Leads() {
     const target = pendingFocus.current;
     if (!target) return;
     pendingFocus.current = null;
-    const name =
-      target !== "add" &&
-      document.querySelector<HTMLButtonElement>(
-        `[data-lead-id="${CSS.escape(target.leadId)}"] .lead-card__name`,
-      );
-    (name || addButtonRef.current)?.focus();
+    const edit =
+      "leadId" in target &&
+      document.querySelector<HTMLElement>(`[data-lead-id="${CSS.escape(target.leadId)}"] .lead-card__edit`);
+    // The lead may be hidden by the search or filter.
+    const add = document.querySelector<HTMLElement>(
+      "addTo" in target ? `[data-stage="${target.addTo}"] .leads__add` : ".leads__add",
+    );
+    (edit || add)?.focus();
   });
 
   const visible = useMemo(() => {
@@ -170,17 +171,17 @@ export default function Leads() {
   };
 
   /** Undo adding a lead, by removing it again. */
-  const undoAdd = (id: string) => async () => {
+  const undoAdd = (lead: Lead) => async () => {
     try {
-      await removeLead(id);
-      pendingFocus.current = "add";
-      rearrange((current) => current.filter((l) => l.id !== id));
+      await removeLead(lead.id);
+      pendingFocus.current = { addTo: lead.stage };
+      rearrange((current) => current.filter((l) => l.id !== lead.id));
       setToast({ tone: "info", message: "Change undone." });
     } catch (error) {
       setToast({
         tone: "error",
         message: `Couldn't undo that change. ${reason(error)}`,
-        undo: undoAdd(id),
+        undo: undoAdd(lead),
       });
     }
   };
@@ -207,9 +208,14 @@ export default function Leads() {
     }
   }
 
-  function openPanel(lead: Lead | null) {
-    panelFocus.current = lead ? { leadId: lead.id } : "add";
-    setPanel({ lead });
+  function openLead(lead: Lead) {
+    panelFocus.current = { leadId: lead.id };
+    setPanel({ lead, stage: lead.stage });
+  }
+
+  function addLead(stage: LeadStage) {
+    panelFocus.current = { addTo: stage };
+    setPanel({ lead: null, stage });
   }
 
   // The panel slides away first; onPanelClosed then removes it.
@@ -237,7 +243,7 @@ export default function Leads() {
         setToast({
           tone: "info",
           message: `${lead.name} added to ${STAGE_LABELS[lead.stage]}.`,
-          undo: undoAdd(lead.id),
+          undo: undoAdd(lead),
         });
       }
       closePanel();
@@ -258,7 +264,7 @@ export default function Leads() {
         message: `${lead.name} removed.`,
         undo: undoWith(() => restoreLead(lead.id), { leadId: lead.id }),
       });
-      panelFocus.current = "add";
+      panelFocus.current = { addTo: lead.stage };
       closePanel();
       return null;
     } catch (error) {
@@ -279,19 +285,7 @@ export default function Leads() {
           style={{ maskImage: "var(--banner-mask, none)" }}
         />
 
-        <div className="leads__title-row">
-          <h1 className="leads__title">Leads</h1>
-          <button
-            ref={addButtonRef}
-            type="button"
-            className="pill pill--large leads__add"
-            aria-haspopup="dialog"
-            disabled={status !== "ready"}
-            onClick={() => openPanel(null)}
-          >
-            Add lead
-          </button>
-        </div>
+        <h1 className="leads__title">Leads</h1>
 
         <div className="leads__tools">
           <label className="leads__search">
@@ -367,7 +361,7 @@ export default function Leads() {
                       key={lead.id}
                       lead={lead}
                       nextStage={column.next}
-                      onOpen={openPanel}
+                      onOpen={openLead}
                       onMove={(l, stage) => move(l, stage, true)}
                       held={held?.id === lead.id}
                       onPress={press}
@@ -377,6 +371,18 @@ export default function Leads() {
                     <p className="leads__empty">{filtering ? "No matching leads." : column.empty}</p>
                   )}
                 </div>
+                <button
+                  type="button"
+                  className="leads__add"
+                  aria-haspopup="dialog"
+                  aria-label={`Add lead to ${STAGE_LABELS[column.stage]}`}
+                  title="Add lead"
+                  onClick={() => addLead(column.stage)}
+                >
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </button>
               </section>
             );
           })}
@@ -386,6 +392,7 @@ export default function Leads() {
       {panel && (
         <LeadPanel
           lead={panel.lead}
+          stage={panel.stage}
           closing={Boolean(panel.closing)}
           onSave={save}
           onRemove={remove}

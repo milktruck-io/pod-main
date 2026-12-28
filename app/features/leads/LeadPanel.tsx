@@ -33,6 +33,8 @@ const TYPE_OPTIONS = LEAD_TYPES.map((value) => ({ value, label: TYPE_LABELS[valu
 type LeadPanelProps = {
   /** The lead to edit, or null to add one. */
   lead: Lead | null;
+  /** The stage a new lead starts in. */
+  stage: LeadStage;
   /** Resolve to an error message to show, or null once saved. */
   onSave: (input: LeadInput) => Promise<string | null>;
   onRemove: () => Promise<string | null>;
@@ -42,10 +44,10 @@ type LeadPanelProps = {
   onClosed: () => void;
 };
 
-export default function LeadPanel({ lead, onSave, onRemove, closing, onClose, onClosed }: LeadPanelProps) {
+export default function LeadPanel({ lead, stage, onSave, onRemove, closing, onClose, onClosed }: LeadPanelProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<Draft>(() => ({
-    stage: lead?.stage ?? "outreach",
+    stage: lead?.stage ?? stage,
     type: lead?.type ?? "creator",
     name: lead?.name ?? "",
     niche: lead?.niche ?? "",
