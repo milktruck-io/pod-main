@@ -53,6 +53,40 @@
   gap: 20px;
 }
 
+/* Google's rules fix these colors and keep its logo off colored buttons, so the
+   design system's Button and tokens don't apply:
+   https://developers.google.com/identity/branding-guidelines */
+.google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--control-h-m);
+  padding: 0 12px;
+  font: 500 15px/1 var(--font-sans);
+  color: #1f1f1f;
+  background: #ffffff;
+  border: 1px solid #747775;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.google-button:hover {
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.google-button:active {
+  transform: scale(0.98);
+}
+
+[data-theme="dark"] .google-button {
+  color: #e3e3e3;
+  background: #131314;
+  border-color: #8e918f;
+}
+
 .signup-page__or {
   text-align: center;
   font-size: var(--fs-body-s);
