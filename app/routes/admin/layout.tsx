@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Form, NavLink, Outlet } from "react-router";
 import { Wordmark } from "~/ds";
+import ProfilePanel from "~/features/admin/ProfilePanel";
 import { requireAdmin } from "~/features/admin/session.server";
-import { ThemeToggle } from "~/theme";
 import type { Route } from "./+types/layout";
 import "./admin.css";
 
@@ -18,9 +18,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { admin: await requireAdmin(request) };
 }
 
+/** "Dana Ortiz" becomes "DO". */
+const initials = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  return [words[0], words.length > 1 ? words[words.length - 1] : ""].map((word) => [...word][0] ?? "").join("");
+};
+
 // Only sections that exist go here, so no menu item leads nowhere.
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const [leadCount, setLeadCount] = useState<number | null>(null);
+  const [profile, setProfile] = useState<"closed" | "open" | "closing">("closed");
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
+  const { admin } = loaderData;
   const context: AdminOutletContext = { setLeadCount };
 
   return (
@@ -28,7 +37,6 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
       <aside className="admin__aside">
         <div className="admin__brand">
           <Wordmark size={34} />
-          <ThemeToggle />
         </div>
         <nav className="admin__nav" aria-labelledby="admin-nav-label">
           <div id="admin-nav-label" className="admin__nav-label pod-eyebrow">
@@ -45,16 +53,43 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
             </NavLink>
           </div>
         </nav>
-        <Form method="post" action="/admin/logout" className="admin__account">
-          <span className="admin__account-name">{loaderData.admin.name}</span>
-          <button type="submit" className="admin__sign-out">
-            Sign out
+        <div className="admin__account">
+          <button
+            ref={profileButtonRef}
+            type="button"
+            className="admin__profile"
+            aria-haspopup="dialog"
+            onClick={() => setProfile("open")}
+          >
+            <span className="admin__avatar" aria-hidden="true">
+              {initials(admin.name)}
+            </span>
+            <span className="admin__profile-text">
+              <span className="admin__profile-name">{admin.name}</span>
+              <span className="admin__profile-hint">Profile and settings</span>
+            </span>
           </button>
-        </Form>
+          <Form method="post" action="/admin/logout">
+            <button type="submit" className="admin__sign-out">
+              Sign out
+            </button>
+          </Form>
+        </div>
       </aside>
       <main className="admin__main">
         <Outlet context={context} />
       </main>
+      {profile !== "closed" && (
+        <ProfilePanel
+          admin={admin}
+          closing={profile === "closing"}
+          onClose={() => setProfile("closing")}
+          onClosed={() => {
+            setProfile("closed");
+            profileButtonRef.current?.focus();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,114 @@
+.side-panel {
+  position: fixed;
+  inset: 16px 16px 16px auto;
+  width: min(480px, calc(100% - 32px));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-overlay);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  animation: side-panel-in 420ms var(--ease-out);
+}
+
+.side-panel::backdrop {
+  background: var(--scrim);
+  animation: side-panel-fade var(--dur-base) var(--ease-out);
+}
+
+/* 220ms matches CLOSE_MS in SidePanel.tsx. */
+.side-panel--closing {
+  animation: side-panel-in 220ms ease-in reverse forwards;
+}
+
+.side-panel--closing::backdrop {
+  animation: side-panel-fade-out 220ms ease-in forwards;
+}
+
+@keyframes side-panel-in {
+  from {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+
+@keyframes side-panel-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes side-panel-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.side-panel :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.side-panel__sheet {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.side-panel__head {
+  --focus-ring: var(--text-inverse);
+
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  padding: 28px 20px 24px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+.side-panel__title {
+  position: relative;
+  font-size: var(--fs-h1);
+  line-height: 1;
+}
+
+.side-panel__close {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+  cursor: pointer;
+}
+
+.side-panel__close:hover {
+  background: var(--text-inverse);
+  color: var(--text-on-accent);
+}
+
+@media (max-width: 600px) {
+  .side-panel {
+    inset: 8px;
+    width: auto;
+  }
+
+  .side-panel__head {
+    padding: 20px 12px 18px 20px;
+  }
+}
