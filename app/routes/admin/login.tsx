@@ -69,9 +69,10 @@ export default function AdminLogin({ actionData, loaderData }: Route.ComponentPr
 
         {/* A plain form: the browser has to leave for Google, which a client-side navigation can't do. */}
         <form action="/admin/google">
-          <Button type="submit" variant="accent" fullWidth>
+          <button type="submit" className="google-button">
+            <img src="/google-g.png" alt="" width={20} height={20} />
             Continue with Google
-          </Button>
+          </button>
         </form>
 
         <p className="signup-page__or">or use your password</p>
