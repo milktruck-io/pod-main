@@ -67,6 +67,44 @@ export async function startSession(response: Response): Promise<Response | SignI
   return redirect("/admin/leads", { headers: { "Set-Cookie": cookie } });
 }
 
+export type ProfileChanges = {
+  name?: string;
+  email?: string;
+  password?: string;
+  /** Needed to change the email or password. */
+  current_password?: string;
+};
+
+export type ProfileResult = { ok: boolean; message: string };
+
+/** Save the signed-in admin's own details. */
+export async function saveProfile(request: Request, changes: ProfileChanges) {
+  const response = await adminApi("profile", {
+    method: "PATCH",
+    token: await getToken(request),
+    body: JSON.stringify({ profile: changes }),
+  });
+  if (response.status === 401) {
+    throw redirect("/admin/login", { headers: { "Set-Cookie": await clearedCookie() } });
+  }
+  const body = (await response.json().catch(() => null)) as {
+    token?: string;
+    expires_at?: string;
+    messages?: string[];
+  } | null;
+  if (!response.ok) {
+    const message = body?.messages?.join(". ") || "Couldn't save your changes. Try again.";
+    return data<ProfileResult>({ ok: false, message }, { status: response.status });
+  }
+
+  // pod-api ends every session when the password changes and starts a new one for this device.
+  const headers =
+    body?.token && body.expires_at
+      ? { "Set-Cookie": await tokenCookie.serialize(body.token, { expires: new Date(body.expires_at) }) }
+      : undefined;
+  return data<ProfileResult>({ ok: true, message: "" }, { headers });
+}
+
 export async function signOut(request: Request): Promise<Response> {
   const token = await getToken(request);
   if (token) await adminApi("session", { method: "DELETE", token });

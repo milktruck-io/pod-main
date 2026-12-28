@@ -1,0 +1,49 @@
+.profile {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.profile__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile__section h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+
+.profile__section > button {
+  align-self: flex-start;
+}
+
+.profile .text-field__input {
+  height: 48px;
+  border-radius: var(--radius-m);
+}
+
+.profile__outcome {
+  font-weight: 500;
+  color: var(--status-success-fg);
+}
+
+.profile__outcome--error {
+  color: var(--status-danger-fg);
+}
+
+.profile__outcome:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .profile {
+    padding: 20px;
+  }
+}

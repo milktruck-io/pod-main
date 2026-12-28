@@ -17,8 +17,7 @@
 
 .admin__aside {
   flex: 1 1 232px;
-  padding: 28px 16px;
-  border-right: 1px solid var(--border-default);
+  padding: 28px 8px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -79,33 +78,79 @@
 
 .admin__account {
   margin-top: auto;
-  padding: 0 12px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.admin__account-name {
+.admin__profile {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: var(--surface-raised);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.admin__profile:hover {
+  border-color: var(--border-strong);
+}
+
+.admin__avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--sunset-500);
+  color: var(--text-on-accent);
+  font: 600 15px/1 var(--font-sans);
+  text-transform: uppercase;
+}
+
+.admin__profile-text {
   min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin__profile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.admin__profile-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
 }
 
 .admin__sign-out {
-  flex: none;
+  width: 100%;
   min-height: 44px;
-  padding: 0;
+  padding: 0 14px;
   border: 0;
+  border-radius: var(--radius-pill);
   background: none;
-  font: 600 14px/1 var(--font-sans);
-  color: var(--text-accent);
+  font: 500 14px/1 var(--font-sans);
+  text-align: left;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .admin__sign-out:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
 }
 
 .admin__main {
@@ -115,12 +160,34 @@
   flex-direction: column;
 }
 
-/* When the menu wraps above the board, rule it off below instead of beside. */
+/* Beside the board, the menu stays put while a long board scrolls. */
+@media (min-width: 1024px) {
+  .admin__aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+/* Above the board, the menu's parts sit side by side. */
 @media (max-width: 1023px) {
   .admin__aside {
-    border-right: 0;
-    border-bottom: 1px solid var(--border-default);
-    gap: 20px;
-    padding-bottom: 20px;
+    gap: 16px;
+    padding: 20px 16px 4px;
+  }
+
+  .admin__account {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .admin__profile {
+    flex: 1;
+  }
+
+  .admin__sign-out {
+    white-space: nowrap;
   }
 }
