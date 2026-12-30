@@ -38,7 +38,7 @@ export async function getAdmin(request: Request): Promise<AdminUser | null> {
 /** For loaders of admin pages: the signed-in admin, or off to the sign-in page. */
 export async function requireAdmin(request: Request): Promise<AdminUser> {
   const admin = await getAdmin(request);
-  if (!admin) throw redirect("/admin/login", { headers: { "Set-Cookie": await clearedCookie() } });
+  if (!admin) throw redirect("/login", { headers: { "Set-Cookie": await clearedCookie() } });
   return admin;
 }
 
@@ -85,7 +85,7 @@ export async function saveProfile(request: Request, changes: ProfileChanges) {
     body: JSON.stringify({ profile: changes }),
   });
   if (response.status === 401) {
-    throw redirect("/admin/login", { headers: { "Set-Cookie": await clearedCookie() } });
+    throw redirect("/login", { headers: { "Set-Cookie": await clearedCookie() } });
   }
   const body = (await response.json().catch(() => null)) as {
     token?: string;
@@ -108,5 +108,5 @@ export async function saveProfile(request: Request, changes: ProfileChanges) {
 export async function signOut(request: Request): Promise<Response> {
   const token = await getToken(request);
   if (token) await adminApi("session", { method: "DELETE", token });
-  return redirect("/admin/login", { headers: { "Set-Cookie": await clearedCookie() } });
+  return redirect("/login", { headers: { "Set-Cookie": await clearedCookie() } });
 }

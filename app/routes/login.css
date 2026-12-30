@@ -1,0 +1,185 @@
+/* The global sign-in page. Box styling lives here rather than inline so the
+   media query can reach it. */
+.pod-login {
+  --pod-login-mark: clamp(64px, 12vw, 96px);
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) var(--gutter) var(--space-7);
+}
+
+.pod-login__spray {
+  position: absolute;
+  inset: 0;
+}
+
+.pod-login__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pod-login__back {
+  font: var(--type-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.pod-login__back:hover {
+  color: var(--text-primary);
+}
+
+/* Logo above the card, not inside it, centred on the card's width. */
+.pod-login__column {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-top: var(--space-6);
+  animation: pod-login-in var(--dur-base) var(--ease-out) both;
+}
+
+.pod-login__mark {
+  color: var(--text-primary);
+  text-decoration: none;
+  line-height: 0.8;
+  margin-bottom: var(--space-5);
+}
+
+.pod-login__card {
+  width: 100%;
+  padding: var(--space-7);
+  background: var(--surface-raised);
+  border: var(--border-w) solid var(--border-default);
+  border-radius: var(--radius-l);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.pod-login__heading {
+  font: 400 var(--fs-display-m)/var(--lh-tight) var(--font-display);
+  letter-spacing: var(--tracking-display);
+  margin: var(--space-3) 0 0;
+}
+
+.pod-login__intro {
+  margin: var(--space-3) 0 0;
+  color: var(--text-secondary);
+}
+
+.pod-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.pod-login__alert {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-body-s);
+  color: var(--status-danger-fg);
+  background: var(--status-danger-bg);
+  border-radius: var(--radius-s);
+}
+
+/* A rule with a word sitting in a gap in it, rather than on top of the line. */
+.pod-login__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-tertiary);
+  font: var(--type-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+.pod-login__or::before,
+.pod-login__or::after {
+  content: "";
+  flex: 1;
+  height: var(--border-w);
+  background: var(--border-default);
+}
+
+.pod-login__google {
+  display: flex;
+}
+
+/* Google's rules fix these colors and keep its logo off colored buttons, so the
+   design system's Button and tokens don't apply:
+   https://developers.google.com/identity/branding-guidelines
+   Elongated to the card's full width so it reads as a sibling of "Sign in". */
+.google-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  height: var(--control-h-l);
+  padding: 0 28px;
+  font: 500 15px/1 var(--font-sans);
+  letter-spacing: -0.005em;
+  color: #1f1f1f;
+  background: #ffffff;
+  border: 1px solid #747775;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.google-button:hover {
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.google-button:active {
+  transform: scale(0.98);
+}
+
+.google-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Google's dark-theme treatment, not the design system's surfaces. */
+[data-theme="dark"] .google-button {
+  color: #e3e3e3;
+  background: #131314;
+  border-color: #8e918f;
+}
+
+.pod-login__aside {
+  margin: var(--space-5) 0 0;
+  font-size: var(--fs-body-s);
+  color: var(--text-secondary);
+}
+
+.pod-login__aside a {
+  color: var(--text-primary);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .pod-login__card {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+@keyframes pod-login-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -68,6 +68,37 @@ html {
   }
 }
 
+/* Account link: a person in a circle, pinned top right over every section.
+   It carries its own raised surface so it reads the same over the hero, the
+   warm-black advertiser band and the footer, in either theme. */
+.pod-account-link {
+  position: fixed;
+  top: var(--space-5);
+  right: var(--gutter);
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border-w) solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  transition: background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.pod-account-link:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+.pod-account-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* Footer theme toggle: a mono pill on the inverse surface. The design system's
    ThemeToggle is the icon-only form used inside the product; here the control
    carries its label, as the marketing design specifies. */

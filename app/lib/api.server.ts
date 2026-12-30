@@ -46,6 +46,14 @@ function sortMessages(messages: string[]): { errors: FieldErrors; rest: string[]
   return { errors, rest };
 }
 
+/* A lost application is invisible from the outside: the visitor gets a polite
+   line and leaves, and nothing about it reaches the logs. Record the shape of
+   the failure — never the applicant's answers, which are personal and are
+   already safe in pod-api when the write got that far. */
+function logFailure(detail: string, extra?: unknown) {
+  console.error("[apply] " + detail, extra ?? "");
+}
+
 /** Creates the creator record behind a completed application. */
 export async function submitApplication(values: CreatorApplication): Promise<ApplicationResult> {
   let response: Response;
@@ -55,7 +63,8 @@ export async function submitApplication(values: CreatorApplication): Promise<App
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ creator: values }),
     });
-  } catch {
+  } catch (error) {
+    logFailure(`could not reach ${API_BASE}/api/v1/creators —`, error);
     return {
       ok: false,
       errors: {},
@@ -67,12 +76,14 @@ export async function submitApplication(values: CreatorApplication): Promise<App
   if (response.ok) return { ok: true, email: values.email };
 
   let messages: string[] = [];
+  let unreadable = false;
   try {
     const body = await response.json();
     if (Array.isArray(body?.messages)) messages = body.messages;
     else if (typeof body?.message === "string") messages = [body.message];
   } catch {
-    /* non-JSON error body — fall through to the generic line below */
+    /* non-JSON error body — a proxy's own page, most likely */
+    unreadable = true;
   }
 
   const { errors, rest } = sortMessages(messages);
@@ -82,6 +93,16 @@ export async function submitApplication(values: CreatorApplication): Promise<App
     (Object.keys(errors).length
       ? undefined
       : "Something went wrong sending your application. Try again in a moment.");
+
+  /* A rejection we could pin to a field is the form working as intended. One we
+     could not is the API failing in a way this client does not understand, and
+     is the case worth a line in the logs. */
+  if (!Object.keys(errors).length) {
+    logFailure(
+      `${response.status} from pod-api:`,
+      unreadable ? "(body was not JSON)" : messages.length ? messages : "(no messages)",
+    );
+  }
 
   return { ok: false, errors, message, values };
 }

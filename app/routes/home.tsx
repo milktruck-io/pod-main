@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { data } from "react-router";
+import { data, Link } from "react-router";
 
 import { ApplyForm } from "~/components/ApplyForm";
 import { SiteFooter } from "~/components/SiteFooter";
-import { Button, Spray, Wordmark } from "~/ds";
+import { Button, Icon, Spray, Wordmark } from "~/ds";
 import { submitApplication } from "~/lib/api.server";
 import type { CreatorApplication } from "~/lib/application";
 import { ThemedSpray } from "~/theme";
@@ -83,6 +83,11 @@ const scrollToSection = (id: string) => () =>
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <>
+      {/* The way in for every account. Fixed, so it is there from any section. */}
+      <Link to="/login" className="pod-account-link" aria-label="Sign in" title="Sign in">
+        <Icon name="user" size={18} />
+      </Link>
+
       <main>
         {/* Hero ------------------------------------------------------------ */}
         <section

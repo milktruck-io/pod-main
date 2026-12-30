@@ -29,7 +29,7 @@ const startedCookie = createCookie("pod_google", {
 });
 
 const fail = async (error: string) =>
-  redirect(`/admin/login?google=${error}`, {
+  redirect(`/login?google=${error}`, {
     headers: { "Set-Cookie": await startedCookie.serialize("", { maxAge: 0 }) },
   });
 

@@ -12,7 +12,7 @@ export interface AdminOutletContext {
   setLeadCount: (count: number | null) => void;
 }
 
-// Sends anyone who isn't signed in to /admin/login. This only guards the pages:
+// Sends anyone who isn't signed in to /login. This only guards the pages:
 // pod-api checks the admin's token itself on every request for data.
 export async function loader({ request }: Route.LoaderArgs) {
   return { admin: await requireAdmin(request) };
